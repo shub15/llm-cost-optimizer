@@ -114,6 +114,8 @@ export const PROVIDERS: Provider[] = [
     shortName: "Anthropic",
     pricingUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     cachingDocUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
+    cacheSummary:
+      "Prompt caching: cache hits cost 0.1× input ($0.10 per 1M on Sonnet 5.5 / Haiku 5.5, $0.20 on Opus 5.5) and 5-minute cache writes cost 1.25× input. Prices shown are for prompts ≤100K tokens.",
     batchSummary:
       "Batch API: 50% off input and output. Caching discounts stack (we assume the batch discount also applies to cache writes, which is not explicitly listed).",
   },
@@ -122,6 +124,8 @@ export const PROVIDERS: Provider[] = [
     name: "Google Gemini",
     shortName: "Gemini",
     pricingUrl: "https://ai.google.dev/gemini-api/docs/pricing",
+    cacheSummary:
+      "Implicit context caching: cached input is ~5% of input ($0.20 on Carbon, $0.15 on Neon, $0.03 on Flash-Lite). No cache-write fee today; Google lists 1.25× writes from 2027-01-12. Explicit cache storage ($1 per 1M tokens/hour) is not modelled.",
     batchSummary:
       "Batch API: 50% off input, output and cached input. Stacks with context caching.",
   },
@@ -132,6 +136,8 @@ export const PROVIDERS: Provider[] = [
     pricingUrl: "https://docs.mistral.ai/inference/pricing",
     cachingDocUrl:
       "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching",
+    cacheSummary:
+      "Prompt caching: cached input is ~88–90% cheaper than input ($0.07 Large 4, $0.025 Flash, $0.0125 Nano per 1M); no separate cache-write fee is listed, so misses are billed at the input price.",
     batchSummary:
       "Batch processing: 50% off (pricing FAQ). Mistral does not document whether caching stacks with batch, so we conservatively do not stack them (batch is applied only where it beats the cached sync path).",
   },
@@ -140,6 +146,8 @@ export const PROVIDERS: Provider[] = [
     name: "DeepSeek",
     shortName: "DeepSeek",
     pricingUrl: "https://api-docs.deepseek.com/quick_start/pricing",
+    cacheSummary:
+      "Automatic context caching: cache hits are 97–98% cheaper than input at peak ($0.044 on V4 Pro, $0.006 on V4.1 Flash per 1M); cache misses pay the input price. Off-peak halves input, output and cache-hit prices.",
     batchSummary:
       "No batch API. Off-peak scheduling is 50% off peak rates (off-peak = all hours outside 01:00–04:00 and 06:00–10:00 UTC Mon–Fri). Cache-hit prices are also halved off-peak.",
   },
@@ -150,6 +158,8 @@ export const PROVIDERS: Provider[] = [
     pricingUrl: "https://console.groq.com/docs/models",
     cachingDocUrl: "https://console.groq.com/docs/prompt-caching",
     batchDocUrl: "https://console.groq.com/docs/batch",
+    cacheSummary:
+      "Automatic prompt caching: cached input is billed at 50% of the input price, with no extra cache-write fees.",
     batchSummary:
       "Batch API: 50% off, 24-hour to 7-day window. Explicitly does not stack with prompt caching (batch share is billed at 50% of standard input/output).",
   },
@@ -158,6 +168,8 @@ export const PROVIDERS: Provider[] = [
     name: "Together AI",
     shortName: "Together",
     pricingUrl: "https://www.together.ai/pricing",
+    cacheSummary:
+      "Serverless prompt caching on selected models: cached input is $0.20 per 1M for Kimi K3.1 Pro (90% off) and $0.03 for GLM-5.3-Flash (80% off); Qwen3.5 9B has no cached-input price listed, so caching is not modelled for it.",
     batchSummary:
       "Batch API discounts apply to selected models only; per-model batch rates were not verified, so no batch saving is counted for Together lines (conservative).",
   },

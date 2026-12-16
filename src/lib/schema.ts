@@ -15,11 +15,13 @@ import {
   TASK_TYPES,
   getModelById,
   resolveModelName,
+  type ProviderId,
   type QualityRequirement,
   type TaskType,
 } from "./catalog";
 import type { WorkloadLine } from "./engine";
 import { formatUSD } from "./format";
+import { SPEND_BANDS } from "./spend-bands";
 
 export const MAX_LINES = 20;
 
@@ -67,16 +69,7 @@ export function toWorkloadLines(payload: LinesPayload): WorkloadLine[] {
   }));
 }
 
-export const SPEND_BANDS = {
-  "under-500": "Under $500 / month",
-  "500-2000": "$500 – $2,000 / month",
-  "2000-10000": "$2,000 – $10,000 / month",
-  "10000-50000": "$10,000 – $50,000 / month",
-  "50000-plus": "$50,000+ / month",
-  "not-sure": "Not sure yet",
-} as const;
-
-export type SpendBand = keyof typeof SPEND_BANDS;
+export { SPEND_BANDS, type SpendBand } from "./spend-bands";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -180,7 +173,7 @@ const INFERRED_FIELD_SET = new Set<string>(INFERRED_FIELDS);
 
 /** A validated, review-ready line extracted from free text. */
 export interface IntakeFields {
-  providerId: string;
+  providerId: ProviderId;
   modelId: string;
   modelName: string;
   requestsPerMonth: number;
@@ -226,6 +219,20 @@ export function extractJsonObject(raw: string): unknown {
  */
 export function validateIntakeOutput(value: unknown): IntakeValidationResult {
   const warnings: string[] = [];
+  // Friendly message for the "not an LLM workload" case the prompt asks for.
+  if (
+    value &&
+    typeof value === "object" &&
+    Array.isArray((value as { lines?: unknown }).lines) &&
+    (value as { lines: unknown[] }).lines.length === 0
+  ) {
+    return {
+      ok: false,
+      errors: [
+        "No LLM workload was found in that description. Add a model name and some usage detail, or use the manual form below.",
+      ],
+    };
+  }
   const parsed = llmIntakeOutputSchema.safeParse(value);
   if (!parsed.success) {
     const errors = parsed.error.issues.map((issue) => {
