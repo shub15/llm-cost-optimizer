@@ -115,7 +115,7 @@ export const PROVIDERS: Provider[] = [
     pricingUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     cachingDocUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
     cacheSummary:
-      "Prompt caching: cache hits cost 0.1× input ($0.10 per 1M on Sonnet 5.5 / Haiku 5.5, $0.20 on Opus 5.5) and 5-minute cache writes cost 1.25× input. Prices shown are for prompts ≤100K tokens.",
+      "Prompt caching: cache hits cost 5% of input ($0.10 per 1M on Sonnet 5.5 / Haiku 5.5, $0.20 on Opus 5.5) and 5-minute cache writes cost 1.25× input. Prices shown are for prompts ≤100K tokens.",
     batchSummary:
       "Batch API: 50% off input and output. Caching discounts stack (we assume the batch discount also applies to cache writes, which is not explicitly listed).",
   },
@@ -125,7 +125,7 @@ export const PROVIDERS: Provider[] = [
     shortName: "Gemini",
     pricingUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     cacheSummary:
-      "Implicit context caching: cached input is ~5% of input ($0.20 on Carbon, $0.15 on Neon, $0.03 on Flash-Lite). No cache-write fee today; Google lists 1.25× writes from 2027-01-12. Explicit cache storage ($1 per 1M tokens/hour) is not modelled.",
+      "Implicit context caching: cached input is ~5–10% of input ($0.20 on Carbon, $0.15 on Neon, $0.03 on Flash-Lite). No cache-write fee today; Google lists 1.25× writes from 2027-01-12. Explicit cache storage ($1 per 1M tokens/hour) is not modelled.",
     batchSummary:
       "Batch API: 50% off input, output and cached input. Stacks with context caching.",
   },
