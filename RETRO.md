@@ -1,0 +1,53 @@
+# Retrospective
+
+Five questions, answered honestly. The build happened in one AI-assisted session on 2026-12-19; where something was not done (deployment under real credentials, live-LLM testing, real customer conversations) the answer says so rather than dressing it up.
+
+## 1. The hardest bug you hit, and how you found it: what you suspected, what you tried, what worked.
+
+After wiring the public report page I ran a local production build on port 3123 and curled `/r/<id>` to check the link preview before opening a browser. The HTML had `og:image` and `twitter:image` tags, but they pointed at `http://localhost:3000/r/<id>/opengraph-image` — the wrong port, and wrong in a way that would have shipped broken previews to production whenever `NEXT_PUBLIC_APP_URL` was unset or stale.
+
+I suspected the URL helper first. `resolveAppBaseUrl` falls back to the request origin, and the share URL returned by the API was correctly on port 3123, so the request path was not the problem. Next I inspected what the report page's `generateMetadata` actually emitted and noticed the explicit `openGraph.images` array. In Next 16's file-based metadata convention an explicit `images` value overrides the colocated `opengraph-image.tsx`, and my explicit value was built from `getSiteUrl()`, which falls back to `http://localhost:3000` when no environment variable is set. Two bugs were stacked: the explicit array was shadowing the dynamic image route, and the fallback origin was baked in at build time.
+
+What worked was to delete `openGraph.images` and `twitter.images` from the page metadata so the file convention takes over, and set `metadataBase` once in the root layout from `getSiteUrl()`. Re-reading the HTML then showed `og:image` resolving to the colocated route, `twitter:card` set to `summary_large_image`, and fetching the image returning a 152 KB PNG. I verified the image itself in the browser as well.
+
+The lesson: for metadata, "the page renders" is not a test — you have to read the tags a crawler reads, from a production build, with the same environment the deployment will have. I added the requirement to set `NEXT_PUBLIC_APP_URL` before building to the README and `.env.example`.
+
+## 2. A decision you reversed during the week, and what changed your mind.
+
+The first version of the estimator loaded the saved draft with `useEffect`: on mount, read `localStorage`, call `setLines(...)`, done. It is the obvious pattern and it was wrong in two ways that showed up immediately. `npm run lint` failed on `react-hooks/set-state-in-effect`, which is an error in the React 19 / Next 16 ESLint config rather than a warning. And the pattern guarantees a visible flash: the server-rendered default example paints first, then the saved draft replaces it a frame later, so anyone returning to the page sees the numbers jump.
+
+I reversed the decision and moved draft persistence into a small external store, `src/lib/draft-store.ts`: a module-level snapshot, debounced `localStorage` writes, a `subscribe` function, and `useSyncExternalStore` with a server snapshot that always returns the default example. React now treats the saved draft as an external source of truth, hydration matches the server HTML, and no effect sets state. A `restored` flag in the snapshot lets the UI say "Restored your draft from this browser" without a second state update.
+
+Two smaller reversals came out of the same discipline. My first page metadata set `openGraph.images` explicitly, which shadowed the colocated `opengraph-image.tsx`; I removed it and let Next's file convention work. And my first draft of `inferredFields` validation expected `z.array(z.string())`, which rejected valid payloads whenever the model listed a field name outside our eight; I changed it to accept unknown values and filter them to known field names in code, so an extra label from the model can never sink an otherwise good extraction.
+
+The trade-off I accepted with the draft store is that it is module-level, written for one estimator on a page, and reads `localStorage` lazily on the client. That is fine here, but it is less general than a context provider. The wider lesson: when a lint rule pushes back on a pattern this common, it is usually pointing at a real UX bug rather than style.
+
+## 3. How your intake prompt evolved: show one input that broke an early version and how you fixed it.
+
+The first prompt was a friendly paragraph asking the model to "extract the workloads as JSON" with a rough example. The input that broke it was close to the example in the brief:
+
+> "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."
+
+Three things went wrong. `GPT-4-class` is not in the catalog, so early responses contained names like "GPT-4" or "gpt-4-turbo" and validation rejected them with a generic schema error. "Long system prompt" was ignored: `repeatedPrefixShare` came back missing or `0`, silently losing the biggest caching lever. And shares arrived as percentages (`40`) or strings (`"40000"`), which the strict schema rejected.
+
+The fixes landed in both the prompt and the code. The user prompt now injects the full catalog with exact ids and prices and requires one of those ids; if the user names a model outside the list, the model picks the closest catalog model from the same provider and lists `model` in `inferredFields`. Rules 6 and 7 define the shares as 0–1 numbers, show the arithmetic ("a 4k-token system prompt out of 6k input = 0.67"), and forbid inventing caching savings when a prefix is not mentioned. Rule 8 makes `inferredFields` an explicit contract with eight allowed names. Rule 10 lets the model return zero lines with a note, and code turns that into a friendly "No LLM workload was found in that description" message instead of a schema shout. Numeric strings are coerced with `z.coerce.number()`, a missing share defaults to `0` with a warning and is added to `inferredFields`, and `resolveModelName` maps names and aliases such as `gpt-6.3-astra` or `sonnet` onto catalog ids. I also lowered `temperature` to `0.1` and turned on JSON mode by default.
+
+What still does not work well: if the model ignores rule 2 and returns an unknown name, the user gets an `invalid_output` error listing supported models rather than a guessed match. That is deliberate — guessing which expensive model was meant is worse than asking the user to look. The prompt was exercised through a mock OpenAI-compatible server and unit fixtures, not a live provider key.
+
+## 4. How you used AI coding tools: which ones, for what, what you didn't trust them with, and one time they were wrong and you caught it.
+
+I used one AI coding agent — OpenCode running DeepSeek V4.1 Flash — as the primary author of the application code, working from the assignment brief in a single session. I used it for scaffolding, the catalog and engine implementation, the Zod schemas, the React components, the API routes, the tests, the first drafts of the documentation, and running lint, type-check, build and local smoke tests. I kept the product decisions: the lever order, the conservative non-stacking rules, the honest-messaging thresholds, the fallback behaviour, which tier placements are judgment, and the rule that customer conversations and deployed evidence must never be invented.
+
+What I did not trust it with: live credentials, real-time pricing verification against provider pages, real customer conversations, and any claim that something was "done" without a command output or rendered page to back it up. The pricing document and catalog are cross-checked by a test, but the prices themselves still need a human to reopen each provider page before submission.
+
+One time it was clearly wrong: its first version of the report page's metadata set `openGraph.images` explicitly, building the URL from a helper that defaulted to `http://localhost:3000`. In Next 16 that both shadowed the colocated dynamic `opengraph-image.tsx` and baked in the wrong origin, so every shared link would have had a broken or localhost preview. I caught it by curling the report HTML and reading the actual meta tags instead of trusting that the page worked, then checked the Next 16 metadata docs and removed the explicit images array. A smaller one: its first draft hydration used `useEffect` plus `setState`, which failed the `react-hooks/set-state-in-effect` lint rule and was replaced with `useSyncExternalStore`. Without those checks both would have shipped. The pattern that worked was: the agent writes, the commands check, a person reads the output and challenges anything that looks finished without evidence.
+
+## 5. Self-rating from 1 to 10 on discipline, code quality, design sense, problem-solving, and product thinking, with one sentence of reasoning each.
+
+The build is functional and tested, but it is a one-session sprint rather than a six-day body of work, so the ratings below separate what the code demonstrates from what the process still has to prove.
+
+- **Discipline: 4/10.** The MVP, tests, CI workflow and build log were all completed, but every commit so far falls on 2026-12-19, so the multi-day rhythm the brief rewards and the scheduled deployment, video and interview work are still to be demonstrated.
+- **Code quality: 8/10.** The engine is pure, typed and independent of I/O, the trust boundaries are validated with Zod, and 68 tests (including documentation invariants that keep the pricing table and catalog in sync) plus clean lint and type-check pass; it loses points for two large UI files (`estimator.tsx`, `results-view.tsx`) and no browser-level integration tests.
+- **Design sense: 8/10.** The paper, ink, moss and lime palette, the tabular figures, the lever chart and the review panel give the results page a distinctive, screenshot-worthy hierarchy with 100 accessibility in local mobile Lighthouse runs; it is docked because it has not been reviewed on real devices or with real users yet.
+- **Problem-solving: 8/10.** Making lever amounts sum exactly to current minus optimised, refusing to stack undocumented discounts, recomputing reports on the server and giving every AI failure a typed fallback were the right calls; the daily-cap reservation is not yet atomic across serverless instances.
+- **Product thinking: 7/10.** The "not worth switching" and "already efficient" states, the public report that strips contact details and carries the savings figure on its card, and the dated, sourced prices show how trust is earned; the GTM funnel and unit economics are reasoned assumptions that no real customer has validated yet.
