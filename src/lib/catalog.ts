@@ -748,32 +748,32 @@ export const EASY_ROUTING: Record<TaskType, { share: number; rationale: string }
   chat: {
     share: 0.25,
     rationale:
-      "About a quarter of chat turns are greetings, short lookups or formatting requests that a smaller model handles.",
+      "Short greetings, lookups and formatting requests.",
   },
   classification: {
     share: 0.4,
     rationale:
-      "Around 40% of classification/extraction items are short, clean inputs; long or ambiguous ones stay on the primary model.",
+      "Short, clean items; long or ambiguous ones stay on the primary model.",
   },
   summarisation: {
     share: 0.3,
     rationale:
-      "Roughly 30% of summarisation requests are short or routine documents where a cheaper model is usually enough.",
+      "Short or routine documents where a cheaper model is usually enough.",
   },
   "rag-qa": {
     share: 0.3,
     rationale:
-      "About 30% of RAG questions are simple factual lookups; multi-hop or ambiguous questions stay on the primary model.",
+      "Simple factual lookups; multi-hop questions stay on the primary model.",
   },
   "code-generation": {
     share: 0.15,
     rationale:
-      "Only about 15% of coding requests are boilerplate completions or small edits safe to send to a cheaper model.",
+      "Boilerplate completions and small edits.",
   },
   agentic: {
     share: 0.1,
     rationale:
-      "At most 10% of agentic steps are simple tool-call formatting or extraction that can be routed without hurting reliability.",
+      "Simple tool-call formatting and extraction.",
   },
 };
 

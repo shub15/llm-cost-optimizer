@@ -33,7 +33,7 @@ export default async function OpengraphImage({ params }: OgImageProps) {
   const savingsLabel = totals ? `${formatUSD(totals.monthlySavings)}/mo` : "LLM cost report";
   const subLine = totals
     ? `Estimated saving · ${formatUSD(totals.annualSavings)} a year · ${Math.round(totals.savingsPct)}% less`
-    : "This share link has expired or never existed.";
+    : "This share link does not exist.";
 
   return new ImageResponse(
     (
@@ -44,29 +44,13 @@ export default async function OpengraphImage({ params }: OgImageProps) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          position: "relative",
           padding: "56px 72px",
-          color: "#f4f1e8",
-          backgroundImage:
-            "linear-gradient(135deg, #0f1713 0%, #102019 52%, #184330 100%)",
+          background: "#101413",
+          color: "#f7f7f4",
           fontFamily: "sans-serif",
         }}
       >
-        {/* Decorative accent disc */}
-        <div
-          style={{
-            position: "absolute",
-            right: -110,
-            top: -150,
-            width: 520,
-            height: 520,
-            borderRadius: 9999,
-            background: "rgba(205, 242, 122, 0.13)",
-            display: "flex",
-          }}
-        />
-
-        {/* Top row: brand + prices pill */}
+        {/* Top row */}
         <div
           style={{
             display: "flex",
@@ -74,65 +58,54 @@ export default async function OpengraphImage({ params }: OgImageProps) {
             justifyContent: "space-between",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <div
               style={{
                 display: "flex",
                 alignItems: "flex-end",
                 justifyContent: "center",
-                gap: 5,
-                width: 52,
-                height: 52,
-                borderRadius: 15,
-                background: "#cdf27a",
-                padding: "10px 11px",
+                gap: 4,
+                width: 44,
+                height: 44,
+                borderRadius: 9,
+                background: "#d8f29a",
+                padding: "9px 9px",
               }}
             >
-              <div style={{ width: 7, height: 14, borderRadius: 2, background: "#0f1713", display: "flex" }} />
-              <div style={{ width: 7, height: 22, borderRadius: 2, background: "#145c43", display: "flex" }} />
-              <div style={{ width: 7, height: 30, borderRadius: 2, background: "#0f1713", display: "flex" }} />
+              <div style={{ width: 6, height: 12, borderRadius: 1, background: "#101413", display: "flex" }} />
+              <div style={{ width: 6, height: 19, borderRadius: 1, background: "#145c43", display: "flex" }} />
+              <div style={{ width: 6, height: 26, borderRadius: 1, background: "#101413", display: "flex" }} />
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.03em" }}>
+              <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>
                 Meterline
               </div>
               <div
                 style={{
-                  fontSize: 14,
-                  fontWeight: 700,
-                  letterSpacing: "0.18em",
-                  color: "rgba(244, 241, 232, 0.62)",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  letterSpacing: "0.12em",
+                  color: "rgba(247, 247, 244, 0.5)",
                 }}
               >
                 LLM COST REPORT
               </div>
             </div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              borderRadius: 9999,
-              border: "1px solid rgba(244, 241, 232, 0.28)",
-              padding: "10px 22px",
-              fontSize: 18,
-              fontWeight: 600,
-              color: "rgba(244, 241, 232, 0.82)",
-            }}
-          >
+          <div style={{ fontSize: 19, color: "rgba(247, 247, 244, 0.6)" }}>
             {pricesDate ? `Prices checked ${formatDate(pricesDate)}` : "Free LLM cost estimator"}
           </div>
         </div>
 
-        {/* Middle: the headline number */}
+        {/* Middle: headline number */}
         {totals ? (
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div
               style={{
-                fontSize: 22,
-                fontWeight: 700,
-                letterSpacing: "0.16em",
-                color: "rgba(244, 241, 232, 0.62)",
+                fontSize: 20,
+                fontWeight: 600,
+                letterSpacing: "0.1em",
+                color: "rgba(247, 247, 244, 0.55)",
               }}
             >
               ESTIMATED SAVING
@@ -140,12 +113,12 @@ export default async function OpengraphImage({ params }: OgImageProps) {
             <div
               style={{
                 display: "flex",
-                fontSize: 136,
+                fontSize: 132,
                 fontWeight: 800,
-                letterSpacing: "-0.05em",
+                letterSpacing: "-0.045em",
                 lineHeight: 1,
-                color: "#cdf27a",
-                marginTop: 6,
+                color: "#d8f29a",
+                marginTop: 8,
               }}
             >
               {savingsLabel}
@@ -154,8 +127,8 @@ export default async function OpengraphImage({ params }: OgImageProps) {
               style={{
                 display: "flex",
                 fontSize: 26,
-                color: "rgba(244, 241, 232, 0.8)",
-                marginTop: 14,
+                color: "rgba(247, 247, 244, 0.68)",
+                marginTop: 16,
               }}
             >
               {subLine}
@@ -166,26 +139,26 @@ export default async function OpengraphImage({ params }: OgImageProps) {
             <div style={{ fontSize: 76, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.05 }}>
               Report not found
             </div>
-            <div style={{ fontSize: 28, color: "rgba(244, 241, 232, 0.75)" }}>
+            <div style={{ fontSize: 26, color: "rgba(247, 247, 244, 0.65)" }}>
               {subLine}
             </div>
           </div>
         )}
 
-        {/* Bottom row: three stats + footer */}
+        {/* Bottom row */}
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
           {totals ? (
-            <div style={{ display: "flex", gap: 14 }}>
+            <div style={{ display: "flex", gap: 12 }}>
               <Stat label="Today" value={`${formatUSD(totals.currentMonthly)}/mo`} />
               <Stat label="After levers" value={`${formatUSD(totals.optimizedMonthly)}/mo`} />
               <Stat
-                label="Workload lines"
-                value={`${lineCount} line${lineCount === 1 ? "" : "s"}`}
+                label="Lines"
+                value={`${lineCount}`}
               />
             </div>
           ) : (
-            <div style={{ display: "flex", fontSize: 24, color: "rgba(244, 241, 232, 0.75)" }}>
-              Estimate your stack free at Meterline — no login.
+            <div style={{ display: "flex", fontSize: 22, color: "rgba(247, 247, 244, 0.65)" }}>
+              Estimate your stack free — no login.
             </div>
           )}
           <div
@@ -197,14 +170,14 @@ export default async function OpengraphImage({ params }: OgImageProps) {
               textAlign: "right",
             }}
           >
-            <div style={{ fontSize: 19, fontWeight: 700, color: "#f4f1e8" }}>
+            <div style={{ fontSize: 18, fontWeight: 600, color: "#f7f7f4" }}>
               Right-size · Cache · Batch · Route · Commit
             </div>
-            <div style={{ fontSize: 16, color: "rgba(244, 241, 232, 0.62)" }}>
+            <div style={{ fontSize: 15, color: "rgba(247, 247, 244, 0.55)" }}>
               {totals
                 ? advice?.prominentMeterline
-                  ? `Includes ${formatUSD(totals.levers.commitment)}/mo Meterline committed capacity`
-                  : `Levers add up exactly: ${formatUSD(totals.monthlySavings)}/mo saved, no double counting`
+                  ? `Includes ${formatUSD(totals.levers.commitment)}/mo committed capacity`
+                  : "Levers add up exactly, no double counting"
                 : "Meterline LLM Cost Optimizer"}
             </div>
           </div>
@@ -222,24 +195,22 @@ function Stat({ label, value }: { label: string; value: string }) {
         display: "flex",
         flexDirection: "column",
         gap: 4,
-        padding: "14px 20px",
-        borderRadius: 16,
-        background: "rgba(244, 241, 232, 0.08)",
-        border: "1px solid rgba(244, 241, 232, 0.14)",
+        padding: "12px 18px",
+        borderRadius: 8,
+        background: "rgba(247, 247, 244, 0.06)",
+        border: "1px solid rgba(247, 247, 244, 0.12)",
       }}
     >
       <div
         style={{
           fontSize: 13,
-          fontWeight: 700,
-          letterSpacing: "0.12em",
-          textTransform: "uppercase",
-          color: "rgba(244, 241, 232, 0.55)",
+          fontWeight: 500,
+          color: "rgba(247, 247, 244, 0.55)",
         }}
       >
         {label}
       </div>
-      <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", color: "#ffffff" }}>
+      <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: "#ffffff" }}>
         {value}
       </div>
     </div>

@@ -54,7 +54,7 @@ function FieldShell({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1 text-xs font-semibold text-rust">
+        <p id={`${id}-error`} className="mt-1 text-xs font-medium text-rust">
           {error}
         </p>
       ) : hint ? (
@@ -107,34 +107,32 @@ export function LineEditor({
 
   const modelHint = currentModel ? (
     <>
-      <span className="font-semibold text-ink">{currentModel.role}.</span>{" "}
+      {currentModel.role} ·{" "}
       {currentModel.cache
-        ? `Cached input ${formatPricePerM(currentModel.cache.readPerM)}/1M`
-        : "No prompt-caching price published"}
+        ? `cache ${formatPricePerM(currentModel.cache.readPerM)}/1M`
+        : "no cache pricing"}
       {" · "}
-      {currentModel.batch ? currentModel.batch.label : "No batch/off-peak discount modelled"}
+      {currentModel.batch ? currentModel.batch.label : "no batch discount"}
       {" · "}
-      <span className="font-semibold text-ink">
-        {TIER_LABELS[currentModel.tiers[line.taskType]]} tier
-      </span>{" "}
-      for {taskLabel.toLowerCase()}
-      {currentModel.tierUsesJudgment ? " (judgment call — see methodology)" : ""}.
+      {TIER_LABELS[currentModel.tiers[line.taskType]]} tier for{" "}
+      {taskLabel.toLowerCase()}
+      {currentModel.tierUsesJudgment ? " (judgment)" : ""}.
     </>
   ) : (
-    "Pick a model from the catalog."
+    "Pick a model."
   );
 
   return (
     <article
-      className="rounded-2xl border border-line bg-card p-4 shadow-[0_10px_30px_-24px_rgba(15,23,19,0.35)] sm:p-5"
+      className="rounded-[10px] border border-line bg-card p-4 sm:p-5"
       aria-label={`Workload line ${index + 1}`}
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-paper tabular">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-ink text-xs font-semibold text-white tabular">
             {index + 1}
           </span>
-          <h3 className="truncate text-base font-bold tracking-tight">
+          <h3 className="truncate text-base font-semibold tracking-tight">
             {line.label.trim() || `Workload line ${index + 1}`}
           </h3>
           {line.aiExtracted && <span className="chip chip-moss">From AI</span>}
@@ -162,8 +160,8 @@ export function LineEditor({
       </header>
 
       {line.aiNote && (
-        <p className="mt-3 rounded-xl bg-paper-deep/60 px-3 py-2 text-sm leading-relaxed text-ink-soft">
-          <span className="font-semibold text-ink">From your description:</span>{" "}
+        <p className="mt-3 rounded-lg bg-paper px-3 py-2 text-sm text-ink-soft">
+          <span className="font-medium text-ink">From your description:</span>{" "}
           “{line.aiNote}”
         </p>
       )}
@@ -171,7 +169,7 @@ export function LineEditor({
       <div className="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-6">
         <FieldShell
           id={ids.label}
-          label="Label (optional)"
+          label="Label"
           className="sm:col-span-2 lg:col-span-2"
         >
           <input
@@ -188,7 +186,7 @@ export function LineEditor({
 
         <FieldShell
           id={ids.model}
-          label="Model you use today"
+          label="Model"
           inferred={inferred.has("model")}
           error={fieldErrors.modelId}
           hint={modelHint}
@@ -219,7 +217,7 @@ export function LineEditor({
 
         <FieldShell
           id={ids.requests}
-          label="Requests per month"
+          label="Requests / month"
           inferred={inferred.has("requestsPerMonth")}
           error={fieldErrors.requestsPerMonth}
           className="lg:col-span-2"
@@ -229,7 +227,7 @@ export function LineEditor({
             type="text"
             inputMode="decimal"
             className="input tabular"
-            placeholder="e.g. 180000 or 180k"
+            placeholder="180000 or 180k"
             autoComplete="off"
             value={line.requestsPerMonth}
             aria-invalid={Boolean(fieldErrors.requestsPerMonth)}
@@ -244,7 +242,7 @@ export function LineEditor({
 
         <FieldShell
           id={ids.input}
-          label="Avg input tokens / request"
+          label="Input tokens / request"
           inferred={inferred.has("avgInputTokens")}
           error={fieldErrors.avgInputTokens}
           className="lg:col-span-2"
@@ -254,7 +252,7 @@ export function LineEditor({
             type="text"
             inputMode="decimal"
             className="input tabular"
-            placeholder="e.g. 6000"
+            placeholder="6000"
             autoComplete="off"
             value={line.avgInputTokens}
             aria-invalid={Boolean(fieldErrors.avgInputTokens)}
@@ -269,7 +267,7 @@ export function LineEditor({
 
         <FieldShell
           id={ids.output}
-          label="Avg output tokens / request"
+          label="Output tokens / request"
           inferred={inferred.has("avgOutputTokens")}
           error={fieldErrors.avgOutputTokens}
           className="lg:col-span-2"
@@ -279,7 +277,7 @@ export function LineEditor({
             type="text"
             inputMode="decimal"
             className="input tabular"
-            placeholder="e.g. 500"
+            placeholder="500"
             autoComplete="off"
             value={line.avgOutputTokens}
             aria-invalid={Boolean(fieldErrors.avgOutputTokens)}
@@ -294,14 +292,8 @@ export function LineEditor({
 
         <FieldShell
           id={ids.task}
-          label="What is the model doing?"
+          label="Task"
           inferred={inferred.has("taskType")}
-          hint={
-            <>
-              Different tasks have different quality bars and different amounts
-              of &ldquo;easy&rdquo; traffic worth routing.
-            </>
-          }
           className="lg:col-span-3"
         >
           <select
@@ -320,53 +312,44 @@ export function LineEditor({
           </select>
         </FieldShell>
 
-        <div className="lg:col-span-2">
-          <FieldShell
+        <FieldShell
+          id={ids.quality}
+          label="Quality bar"
+          inferred={inferred.has("qualityRequirement")}
+          hint={
+            <>
+              Needs a{" "}
+              <span className="font-medium text-ink">{TIER_LABELS[minTier]} tier</span>{" "}
+              model.
+            </>
+          }
+          className="lg:col-span-3"
+        >
+          <select
             id={ids.quality}
-            label="Quality bar"
-            inferred={inferred.has("qualityRequirement")}
-            hint={
-              <>
-                Needs a{" "}
-                <span className="font-semibold text-ink">{TIER_LABELS[minTier]} tier</span>{" "}
-                model for {taskLabel.toLowerCase()}.
-              </>
+            className="select"
+            value={line.qualityRequirement}
+            onChange={(event) =>
+              onChange(line.key, {
+                qualityRequirement: event.target
+                  .value as EditableLine["qualityRequirement"],
+              })
             }
           >
-            <select
-              id={ids.quality}
-              className="select"
-              value={line.qualityRequirement}
-              onChange={(event) =>
-                onChange(line.key, {
-                  qualityRequirement: event.target
-                    .value as EditableLine["qualityRequirement"],
-                })
-              }
-            >
-              {QUALITY_REQUIREMENTS.map((requirement) => (
-                <option key={requirement} value={requirement}>
-                  {QUALITY_LABELS[requirement]}
-                </option>
-              ))}
-            </select>
-          </FieldShell>
-        </div>
-
-        {/* Compact quality explainer fills the remaining column on wide screens. */}
-        <div className="hidden lg:col-span-1 lg:flex lg:items-end">
-          <p className="w-full rounded-xl border border-line bg-paper-deep/50 px-3 py-2.5 text-xs leading-relaxed text-ink-soft">
-            Right-sizing picks the cheapest model that clears this bar for this
-            task.
-          </p>
-        </div>
+            {QUALITY_REQUIREMENTS.map((requirement) => (
+              <option key={requirement} value={requirement}>
+                {QUALITY_LABELS[requirement]}
+              </option>
+            ))}
+          </select>
+        </FieldShell>
 
         <FieldShell
           id={ids.prefix}
           label="Repeated prefix"
           inferred={inferred.has("repeatedPrefixShare")}
           error={fieldErrors.prefixPct}
-          hint="Share of input tokens that are identical on every request (system prompt, examples, fixed document). 0% counts no caching saving."
+          hint="Share of input that repeats on every request."
           className="sm:col-span-2 lg:col-span-3"
         >
           <div className="flex items-center gap-3">
@@ -385,7 +368,7 @@ export function LineEditor({
             />
             <output
               htmlFor={ids.prefix}
-              className="w-14 shrink-0 rounded-lg border border-line bg-white px-2 py-1 text-center text-sm font-bold tabular"
+              className="w-14 shrink-0 rounded-md border border-line bg-white px-2 py-1 text-center text-sm font-semibold tabular"
             >
               {prefixValue}%
             </output>
@@ -394,10 +377,10 @@ export function LineEditor({
 
         <FieldShell
           id={ids.batch}
-          label="Can wait up to 24h"
+          label="Can wait 24h"
           inferred={inferred.has("batchableShare")}
           error={fieldErrors.batchPct}
-          hint="Share of requests that can run through a batch API or off-peak window (nightly jobs, backfills, async digests). Live chat must stay 0%."
+          hint="Share of requests that can run in a batch or off-peak."
           className="sm:col-span-2 lg:col-span-3"
         >
           <div className="flex items-center gap-3">
@@ -416,7 +399,7 @@ export function LineEditor({
             />
             <output
               htmlFor={ids.batch}
-              className="w-14 shrink-0 rounded-lg border border-line bg-white px-2 py-1 text-center text-sm font-bold tabular"
+              className="w-14 shrink-0 rounded-md border border-line bg-white px-2 py-1 text-center text-sm font-semibold tabular"
             >
               {batchValue}%
             </output>

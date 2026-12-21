@@ -31,18 +31,18 @@ Six days, one entry per day. Days 1–6 run from 2026-12-16 to 2026-12-21. Entri
 **Tomorrow:** Add the remaining automated tests (`tests/docs.test.ts`, `tests/intake-run.test.ts`) and run the full verification pass (lint, typecheck, tests, production build, local smoke and Lighthouse); deploy to Vercel with `NEXT_PUBLIC_APP_URL`; create Supabase tables and the Upstash database; add a real `LLM_API_KEY`; send one real lead email through Resend; recapture deployed screenshots; record the demo video; start booking customer conversations.
 
 ## Day 5 — 2026-12-20
-**Hours worked:** 0
-**Shipped today:** No work logged yet — this day has not happened at the time of writing. Planned: add `tests/docs.test.ts` and `tests/intake-run.test.ts`, run the full verification pass (lint, typecheck, tests, production build, local smoke and Lighthouse), and the matching commit.
-**Learned:** To be filled in after the day.
-**Stuck on:** Not started.
-**Tomorrow:** To be planned after Day 5.
+**Hours worked:** 1
+**Shipped today:** Added `tests/docs.test.ts` and `tests/intake-run.test.ts` (`test: cover editable helpers, intake guards and documentation invariants`), bringing the suite to 68 tests across 6 files (engine, intake schema, intake runner with a mocked provider, catalog invariants, editable helpers, and documentation invariants that fail if `PRICING_SOURCES.md`, `MODEL_TIERS.md` or the required formats drift from the code). All tests pass; `tsc --noEmit` and `eslint .` are clean; `next build` succeeds. Local production smoke test checked `/`, `/methodology`, `/r/<id>`, OG/Twitter PNGs, 404, report creation, lead validation, email-not-configured honesty, honeypot and rate-limit 429s. Local Lighthouse (mobile, production build) scored 97/100/100/100 on `/`, 99/100/100/100 on a shared report and 97/100/100/100 on `/methodology`.
+**Learned:** The documentation invariants were worth writing: a test that reads `BUILD_LOG.md` and the other required files catches format drift and keeps the deliverable structure from silently breaking. The AI intake flow could only be exercised end to end through a local OpenAI-compatible mock, not a live provider key.
+**Stuck on:** Unchanged from Day 1 — no live LLM, Resend, Supabase, Upstash or Vercel credentials in the build environment, so deployment, real email delivery, durable storage and the live-LLM smoke test are still blocked. Three real customer conversations have not been conducted yet, so `CUSTOMER_CONVERSATIONS.md` remains a clearly-labelled empty template, not invented notes.
+**Tomorrow:** Review the UI and trim copy and scroll length; verify the AI intake path against real provider limits; deploy to Vercel with `NEXT_PUBLIC_APP_URL`; create Supabase tables and the Upstash database; add a real `LLM_API_KEY`; send one real lead email through Resend; recapture deployed screenshots; record the demo video; start booking customer conversations.
 
 ## Day 6 — 2026-12-21
-**Hours worked:** 0
-**Shipped today:** No work logged yet — this day has not happened at the time of writing. Planned: UI cleanup after review, a real-LLM intake pass on five messy descriptions, deployment and customer conversations, with the matching commits.
-**Learned:** To be filled in after the day.
-**Stuck on:** Not started.
-**Tomorrow:** Deploy and submit.
+**Hours worked:** 1
+**Shipped today:** Cleaned up the UI after reviewing it: replaced the radial-gradient background and dark glow panels with a flat near-white palette and one deep-green accent, removed decorative shadows and pill shapes, flattened the logo and OG/Twitter cards (solid ink background, no gradient or discs), cut hero, estimator, results, methodology, lead-form, chrome and FAQ copy down to short lines, removed the "How to read this" card and several explanatory paragraphs, and turned the lead form and high-value advice cards into plain bordered cards. Shortened engine reasons, trade-offs, lever blurbs and routing rationales without changing the math. Synced `LANDING_COPY.md` to the rendered hero, CTAs and five-question FAQ. No new tests were needed (existing 68 still pass; `LANDING_COPY.md` format checks updated alongside). Local-only commit; still no deployment, credentials, video or customer conversations.
+**Learned:** The "AI-generated" feel came mostly from decoration and volume, not from the layout: gradients, glow shadows, pills, uppercase eyebrows and a paragraph under every heading. Removing those and keeping one accent made the same information read more like a working tool. Shortening engine strings is safe as long as tests that assert specific substrings ("already efficient", "no published prompt-caching price") and advice `kind` flags stay intact.
+**Stuck on:** Unchanged from Day 1 — no live LLM, Resend, Supabase, Upstash or Vercel credentials in the build environment, so deployment, real email delivery, durable storage and the live-LLM smoke test are still blocked. Screenshots in `docs/screenshots/` were captured before the UI cleanup and still need a fresh capture.
+**Tomorrow:** Deploy to Vercel with `NEXT_PUBLIC_APP_URL`; create Supabase tables and Upstash database; add a real `LLM_API_KEY` and test intake against a real provider; send one real lead email through Resend; recapture deployed screenshots and re-run Lighthouse on the deployed URL; record the demo video; start booking customer conversations.
 
 ## Assumptions recorded during the week
 
