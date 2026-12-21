@@ -18,8 +18,8 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "60px 72px",
-          background: "#101413",
-          color: "#f7f7f4",
+          background: "#151815",
+          color: "#f5f5f2",
           fontFamily: "sans-serif",
         }}
       >
@@ -39,20 +39,20 @@ export default function OpengraphImage() {
                 gap: 4,
                 width: 44,
                 height: 44,
-                borderRadius: 9,
-                background: "#d8f29a",
+                borderRadius: 10,
+                background: "#f5f5f2",
                 padding: "9px 9px",
               }}
             >
-              <div style={{ width: 6, height: 12, borderRadius: 1, background: "#101413", display: "flex" }} />
-              <div style={{ width: 6, height: 19, borderRadius: 1, background: "#145c43", display: "flex" }} />
-              <div style={{ width: 6, height: 26, borderRadius: 1, background: "#101413", display: "flex" }} />
+              <div style={{ width: 6, height: 12, borderRadius: 1, background: "#151815", opacity: 0.45, display: "flex" }} />
+              <div style={{ width: 6, height: 19, borderRadius: 1, background: "#1c5c45", display: "flex" }} />
+              <div style={{ width: 6, height: 26, borderRadius: 1, background: "#151815", display: "flex" }} />
             </div>
-            <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>
+            <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em" }}>
               Meterline
             </div>
           </div>
-          <div style={{ fontSize: 18, color: "rgba(247, 247, 244, 0.55)" }}>
+          <div style={{ fontSize: 18, color: "rgba(245, 245, 242, 0.55)" }}>
             LLM cost optimizer
           </div>
         </div>
@@ -62,10 +62,10 @@ export default function OpengraphImage() {
             style={{
               display: "flex",
               fontSize: 84,
-              fontWeight: 800,
-              letterSpacing: "-0.04em",
+              fontWeight: 600,
+              letterSpacing: "-0.035em",
               lineHeight: 1.05,
-              color: "#ffffff",
+              color: "#f5f5f2",
               maxWidth: 980,
             }}
           >
@@ -75,7 +75,7 @@ export default function OpengraphImage() {
             style={{
               display: "flex",
               fontSize: 28,
-              color: "rgba(247, 247, 244, 0.68)",
+              color: "rgba(245, 245, 242, 0.68)",
               marginTop: 22,
             }}
           >
@@ -91,10 +91,10 @@ export default function OpengraphImage() {
             fontSize: 20,
           }}
         >
-          <div style={{ display: "flex", color: "#d8f29a", fontWeight: 600 }}>
+          <div style={{ display: "flex", color: "#9cc4b1", fontWeight: 500 }}>
             Free estimate · no login
           </div>
-          <div style={{ display: "flex", color: "rgba(247, 247, 244, 0.6)" }}>
+          <div style={{ display: "flex", color: "rgba(245, 245, 242, 0.6)" }}>
             {`Prices checked ${formatDate(PRICES_CHECKED_DATE)} · ${PROVIDERS.length} providers · ${MODELS.length} models`}
           </div>
         </div>

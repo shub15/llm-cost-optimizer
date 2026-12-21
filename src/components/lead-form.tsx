@@ -17,17 +17,26 @@ interface LeadFormProps {
   className?: string;
 }
 
-const COPY: Record<LeadFormMode, { title: string; button: string }> = {
+const COPY: Record<
+  LeadFormMode,
+  { title: string; description: string; button: string }
+> = {
   report: {
     title: "Email me this report",
+    description:
+      "We'll send a link to this estimate and flag when a cheaper eligible model appears.",
     button: "Email me the report",
   },
   alerts: {
     title: "Notify me when prices drop",
+    description:
+      "One email when a model in your stack gets cheaper or a cheaper eligible option ships.",
     button: "Notify me",
   },
   call: {
     title: "Get the savings plan",
+    description:
+      "We'll review your lines with you and confirm the committed-capacity number.",
     button: "Send me the plan",
   },
 };
@@ -92,11 +101,16 @@ export function LeadForm({
         return;
       }
       setStatus("error");
-      setMessage(data?.message ?? "Something went wrong. Please try again.");
+      setMessage(
+        data?.message ??
+          "We couldn't save your request. Check the fields and try again.",
+      );
       setErrors(Array.isArray(data?.errors) ? data.errors.slice(0, 4) : []);
     } catch {
       setStatus("error");
-      setMessage("Couldn't reach the server. Try again.");
+      setMessage(
+        "Couldn't reach Meterline. Check your connection and try again.",
+      );
     }
   }
 
@@ -104,11 +118,14 @@ export function LeadForm({
     return (
       <section
         id="lead"
-        className={`card p-6 sm:p-8 ${className}`}
+        className={`surface p-6 sm:p-8 ${className}`}
         aria-live="polite"
       >
-        <h3 className="text-xl font-semibold tracking-tight">You&apos;re all set.</h3>
-        <p className="mt-2 max-w-xl text-sm text-ink-soft">{message}</p>
+        <p className="t-eyebrow text-accent">Request received</p>
+        <h3 className="mt-2 text-xl font-semibold tracking-[-0.015em]">
+          You&apos;re all set.
+        </h3>
+        <p className="mt-2 max-w-xl t-body text-ink-soft">{message}</p>
         <button
           type="button"
           className="btn btn-ghost btn-sm mt-5"
@@ -126,15 +143,19 @@ export function LeadForm({
   return (
     <section
       id="lead"
-      className={`card p-6 sm:p-8 ${className}`}
+      className={`surface p-6 sm:p-8 ${className}`}
       aria-labelledby={`${idPrefix}-title`}
     >
-      <h3 id={`${idPrefix}-title`} className="text-xl font-semibold tracking-tight">
+      <h3
+        id={`${idPrefix}-title`}
+        className="text-xl font-semibold tracking-[-0.015em]"
+      >
         {copy.title}
       </h3>
+      <p className="mt-2 max-w-xl t-meta">{copy.description}</p>
 
-      <form onSubmit={handleSubmit} className="mt-4" noValidate>
-        <div className="grid gap-3.5 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} className="mt-6" noValidate>
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label htmlFor={`${idPrefix}-email`} className="label">
               Email <span aria-hidden="true">*</span>
@@ -154,7 +175,7 @@ export function LeadForm({
 
           <div>
             <label htmlFor={`${idPrefix}-company`} className="label">
-              Company <span className="font-normal text-ink-soft">(optional)</span>
+              Company <span className="font-normal text-ink-soft">Optional</span>
             </label>
             <input
               id={`${idPrefix}-company`}
@@ -170,7 +191,7 @@ export function LeadForm({
 
           <div>
             <label htmlFor={`${idPrefix}-role`} className="label">
-              Role <span className="font-normal text-ink-soft">(optional)</span>
+              Role <span className="font-normal text-ink-soft">Optional</span>
             </label>
             <input
               id={`${idPrefix}-role`}
@@ -186,7 +207,8 @@ export function LeadForm({
 
           <div className="sm:col-span-2">
             <label htmlFor={`${idPrefix}-spend`} className="label">
-              Monthly LLM spend <span className="font-normal text-ink-soft">(optional)</span>
+              Monthly LLM spend{" "}
+              <span className="font-normal text-ink-soft">Optional</span>
             </label>
             <select
               id={`${idPrefix}-spend`}
@@ -206,7 +228,10 @@ export function LeadForm({
         </div>
 
         {/* Honeypot: hidden from people and assistive tech, tempting to bots. */}
-        <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+        <div
+          className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+          aria-hidden="true"
+        >
           <label htmlFor={`${idPrefix}-website`}>Website</label>
           <input
             id={`${idPrefix}-website`}
@@ -219,7 +244,7 @@ export function LeadForm({
           />
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
             type="submit"
             className="btn btn-primary"
@@ -228,15 +253,15 @@ export function LeadForm({
           >
             {status === "loading" ? "Sending…" : copy.button}
           </button>
-          <p className="text-xs text-ink-soft">Never shown on the public report.</p>
+          <p className="t-meta">Never shown on the public report.</p>
         </div>
 
-        <div aria-live="polite" className="mt-3">
+        <div aria-live="polite" className="mt-4">
           {status === "error" && (
-            <div className="rounded-lg border border-amber-line bg-amber-bg px-3.5 py-3 text-sm text-ink">
+            <div className="notice notice-danger">
               <p className="font-medium">{message}</p>
               {errors.length > 0 && (
-                <ul className="mt-1 list-disc pl-5 text-xs">
+                <ul className="mt-2 list-disc pl-5 text-xs">
                   {errors.map((error) => (
                     <li key={error}>{error}</li>
                   ))}

@@ -37,9 +37,9 @@ const NAV = [
 ];
 
 const TIER_CHIP: Record<Tier, string> = {
-  3: "chip chip-moss",
+  3: "chip chip-accent",
   2: "chip",
-  1: "chip chip-amber",
+  1: "chip chip-quiet",
 };
 
 const TASK_SHORT: Record<string, string> = {
@@ -89,11 +89,9 @@ function SectionHeading({
 }) {
   return (
     <div className="scroll-mt-24" id={id}>
-      <h2 className="text-2xl font-bold tracking-[-0.025em] sm:text-[1.75rem]">
-        {title}
-      </h2>
+      <h2 className="t-h2">{title}</h2>
       {children && (
-        <div className="prose-method mt-2 max-w-3xl">{children}</div>
+        <div className="prose-method mt-3 max-w-3xl">{children}</div>
       )}
     </div>
   );
@@ -101,29 +99,35 @@ function SectionHeading({
 
 export default function MethodologyPage() {
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <main id="main" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
-          Methodology
-        </h1>
-        <p className="mt-3 text-ink-soft">
-          Prices checked {formatDate(PRICES_CHECKED_DATE)}.
+        <p className="t-eyebrow text-accent">Reference</p>
+        <h1 className="mt-3 t-h1">Methodology</h1>
+        <p className="mt-4 t-lead">
+          How Meterline turns a workload into a monthly estimate, and what it
+          deliberately leaves out.
+        </p>
+        <p className="mt-3 t-meta">
+          List prices checked {formatDate(PRICES_CHECKED_DATE)}.
         </p>
       </div>
 
-      <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-1.5">
+      <nav
+        aria-label="On this page"
+        className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-y border-line py-3"
+      >
         {NAV.map((item) => (
           <a
             key={item.href}
             href={item.href}
-            className="rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+            className="text-sm font-medium text-ink-soft transition-colors hover:text-ink"
           >
             {item.label}
           </a>
         ))}
       </nav>
 
-      <div className="mt-10 space-y-14">
+      <div className="mt-14 space-y-16">
         {/* Levers */}
         <section aria-labelledby="levers">
           <SectionHeading id="levers" title="Five levers, in fixed order">
@@ -133,46 +137,45 @@ export default function MethodologyPage() {
             </p>
           </SectionHeading>
 
-          <ol className="mt-6 space-y-3">
+          <ol className="mt-8 border-t border-line">
             {LEVER_META.map((lever) => (
-              <li key={lever.key} className="card-flat p-5 sm:p-6">
-                <div className="flex flex-wrap items-baseline gap-2.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-ink text-xs font-semibold text-white tabular">
+              <li key={lever.key} className="border-b border-line py-8">
+                <div className="flex flex-wrap items-baseline gap-4">
+                  <span className="t-eyebrow tabular text-accent">
                     {lever.step}
                   </span>
-                  <h3 className="text-lg font-semibold tracking-tight">
-                    {lever.name}
-                  </h3>
+                  <h3 className="t-h3">{lever.name}</h3>
                 </div>
-                <div className="mt-3 grid gap-3 text-sm leading-relaxed text-ink-soft md:grid-cols-2">
+                <div className="mt-4 grid gap-6 text-sm leading-relaxed text-ink-soft md:grid-cols-2">
                   <div>
-                    <p className="text-xs font-medium text-ink">What it does</p>
-                    <p className="mt-1">{lever.blurb}</p>
+                    <p className="font-medium text-ink">What it does</p>
+                    <p className="mt-1.5">{lever.blurb}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-ink">
+                    <p className="font-medium text-ink">
                       Why step {lever.step}
                     </p>
-                    <p className="mt-1">{lever.whyThisOrder}</p>
+                    <p className="mt-1.5">{lever.whyThisOrder}</p>
                   </div>
                 </div>
 
                 {lever.key === "downgrade" && (
-                  <p className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 font-mono text-xs leading-relaxed text-ink">
+                  <p className="code-block mt-5">
                     chosen = argmin cost_at_list(m, line) over models m with
                     tier(m, task) ≥ requiredTier · ties → higher tier → lower
                     output price → lower input price → id
                   </p>
                 )}
                 {lever.key === "caching" && (
-                  <p className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 font-mono text-xs leading-relaxed text-ink">
+                  <p className="code-block mt-5">
                     cached = I × prefixShare · cachedRate = {CACHE_HIT_SHARE} ×
-                    P_cache_read + {(1 - CACHE_HIT_SHARE).toFixed(1)} × P_cache_write · sync =
-                    (I − cached) × P_in + cached × cachedRate + O × P_out
+                    P_cache_read + {(1 - CACHE_HIT_SHARE).toFixed(1)} ×
+                    P_cache_write · sync = (I − cached) × P_in + cached ×
+                    cachedRate + O × P_out
                   </p>
                 )}
                 {lever.key === "batch" && (
-                  <div className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 font-mono text-xs leading-relaxed text-ink">
+                  <div className="code-block mt-5">
                     <p>
                       batch = factor × sync if the provider stacks caching with
                       batch, else factor × standard
@@ -184,15 +187,15 @@ export default function MethodologyPage() {
                   </div>
                 )}
                 {lever.key === "routing" && (
-                  <p className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 font-mono text-xs leading-relaxed text-ink">
-                    router = cheapest model with tier(m, task) ≥ worksFloor(task),
-                    priced with its own caching and batch · afterRouting = (1 −
-                    r) × afterBatch + r × routerCost · applied only if routerCost
-                    &lt; afterBatch
+                  <p className="code-block mt-5">
+                    router = cheapest model with tier(m, task) ≥
+                    worksFloor(task), priced with its own caching and batch ·
+                    afterRouting = (1 − r) × afterBatch + r × routerCost ·
+                    applied only if routerCost &lt; afterBatch
                   </p>
                 )}
                 {lever.key === "commitment" && (
-                  <p className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 font-mono text-xs leading-relaxed text-ink">
+                  <p className="code-block mt-5">
                     commitment = {COMMITMENT_DISCOUNT} × afterRouting ·
                     afterCommitment = afterRouting − commitment
                   </p>
@@ -201,9 +204,11 @@ export default function MethodologyPage() {
             ))}
           </ol>
 
-          <div className="mt-5 rounded-lg border border-line bg-paper px-4 py-3 text-sm">
-            <p className="font-medium text-ink">The five levers add up exactly</p>
-            <p className="mt-1 text-ink-soft">
+          <div className="mt-8 border-l-2 border-accent pl-5">
+            <p className="font-medium text-ink">
+              The five levers add up exactly
+            </p>
+            <p className="mt-1 t-body text-ink-soft">
               They sum to current minus optimised. Inactive levers are $0.
             </p>
           </div>
@@ -216,26 +221,29 @@ export default function MethodologyPage() {
             title="Committed capacity: flat 20%, applied last"
           >
             <p>
-              An assumption, not a quote. {Math.round(COMMITMENT_DISCOUNT * 100)}%
-              off the spend remaining after right-sizing, caching, batch and
-              routing. No term, minimum or usage commitment is modelled.
+              An assumption, not a quote.{" "}
+              {Math.round(COMMITMENT_DISCOUNT * 100)}% off the spend remaining
+              after right-sizing, caching, batch and routing. No term, minimum
+              or usage commitment is modelled.
             </p>
           </SectionHeading>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <div className="card-flat p-5">
-              <p className="text-sm font-semibold">Under $50/month</p>
-              <p className="mt-1.5 text-sm text-ink-soft">Alerts only.</p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+            <div className="border-t border-line pt-4">
+              <p className="text-sm font-medium">Under $50/month</p>
+              <p className="mt-1.5 t-meta">Alerts only.</p>
             </div>
-            <div className="card-flat p-5">
-              <p className="text-sm font-semibold">Already efficient</p>
-              <p className="mt-1.5 text-sm text-ink-soft">Under 5% saved.</p>
+            <div className="border-t border-line pt-4">
+              <p className="text-sm font-medium">Already efficient</p>
+              <p className="mt-1.5 t-meta">Under 5% saved.</p>
             </div>
-            <div className="card-flat p-5">
-              <p className="text-sm font-semibold">Over $1,000/month</p>
-              <p className="mt-1.5 text-sm text-ink-soft">30-minute call + savings plan.</p>
+            <div className="border-t border-line pt-4">
+              <p className="text-sm font-medium">Over $1,000/month</p>
+              <p className="mt-1.5 t-meta">
+                30-minute call + savings plan.
+              </p>
             </div>
           </div>
-          <p className="mt-3 rounded-lg border border-amber-line bg-amber-bg px-4 py-3 text-sm text-ink">
+          <p className="notice notice-warn mt-8">
             If your current model sits below your quality bar and the compliant
             setup costs more, the report claims no savings.
           </p>
@@ -253,19 +261,27 @@ export default function MethodologyPage() {
             </p>
           </SectionHeading>
 
-          <div className="mt-5 grid gap-3 lg:grid-cols-2">
-            <div className="card-flat p-5">
-              <h3 className="text-base font-semibold">
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            <div className="surface overflow-hidden">
+              <h3 className="border-b border-line px-5 py-4 text-base font-semibold tracking-[-0.01em]">
                 Minimum tier by quality bar
               </h3>
-              <div className="mt-3 overflow-x-auto">
+              <div className="overflow-x-auto">
                 <table className="w-full min-w-[460px] border-collapse text-left text-xs">
                   <thead className="bg-paper text-ink-soft">
                     <tr>
-                      <th scope="col" className="px-2.5 py-2 font-medium">Task</th>
-                      <th scope="col" className="px-2.5 py-2 font-medium">Works-floor</th>
+                      <th scope="col" className="px-4 py-2.5 font-medium">
+                        Task
+                      </th>
+                      <th scope="col" className="px-4 py-2.5 font-medium">
+                        Works-floor
+                      </th>
                       {QUALITY_REQUIREMENTS.map((requirement) => (
-                        <th key={requirement} scope="col" className="px-2.5 py-2 font-medium">
+                        <th
+                          key={requirement}
+                          scope="col"
+                          className="px-4 py-2.5 font-medium"
+                        >
                           {QUALITY_LABELS[requirement]}
                         </th>
                       ))}
@@ -274,10 +290,13 @@ export default function MethodologyPage() {
                   <tbody>
                     {TASK_TYPES.map((task) => (
                       <tr key={task} className="border-t border-line">
-                        <th scope="row" className="px-2.5 py-2 font-medium">
+                        <th
+                          scope="row"
+                          className="px-4 py-2.5 font-medium"
+                        >
                           {TASK_LABELS[task]}
                         </th>
-                        <td className="px-2.5 py-2">
+                        <td className="px-4 py-2.5">
                           <span className={TIER_CHIP[WORKS_FLOOR[task]]}>
                             {TIER_LABELS[WORKS_FLOOR[task]]}
                           </span>
@@ -285,8 +304,10 @@ export default function MethodologyPage() {
                         {QUALITY_REQUIREMENTS.map((requirement) => {
                           const tier = minTierForRequirement(requirement, task);
                           return (
-                            <td key={requirement} className="px-2.5 py-2">
-                              <span className={TIER_CHIP[tier]}>{TIER_LABELS[tier]}</span>
+                            <td key={requirement} className="px-4 py-2.5">
+                              <span className={TIER_CHIP[tier]}>
+                                {TIER_LABELS[tier]}
+                              </span>
                             </td>
                           );
                         })}
@@ -297,18 +318,20 @@ export default function MethodologyPage() {
               </div>
             </div>
 
-            <div className="card-flat p-5">
-              <h3 className="text-base font-semibold">
+            <div className="surface p-5 sm:p-6">
+              <h3 className="text-base font-semibold tracking-[-0.01em]">
                 Easy-request routing shares
               </h3>
-              <ul className="mt-3 space-y-2.5">
+              <ul className="mt-4 space-y-3">
                 {TASK_TYPES.map((task) => (
-                  <li key={task} className="flex items-baseline gap-3 text-sm">
-                    <span className="w-10 shrink-0 text-right font-semibold tabular">
+                  <li key={task} className="flex items-baseline gap-4 text-sm">
+                    <span className="w-10 shrink-0 text-right font-medium tabular">
                       {formatShare(EASY_ROUTING[task].share)}
                     </span>
                     <span className="text-ink-soft">
-                      <span className="font-medium text-ink">{TASK_LABELS[task]}:</span>{" "}
+                      <span className="font-medium text-ink">
+                        {TASK_LABELS[task]}:
+                      </span>{" "}
                       {EASY_ROUTING[task].rationale}
                     </span>
                   </li>
@@ -317,18 +340,26 @@ export default function MethodologyPage() {
             </div>
           </div>
 
-          <div className="mt-3 card-flat p-5">
-            <h3 className="text-base font-semibold">
+          <div className="surface mt-6 p-5 sm:p-6">
+            <h3 className="text-base font-semibold tracking-[-0.01em]">
               Tier matrix{" "}
-              <span className="font-normal text-ink-soft">(† judgment call)</span>
+              <span className="font-normal text-ink-soft">
+                († judgment call)
+              </span>
             </h3>
-            <div className="mt-3 overflow-x-auto">
+            <div className="table-wrap mt-4">
               <table className="w-full min-w-[720px] border-collapse text-left text-xs">
                 <thead className="bg-paper text-ink-soft">
                   <tr>
-                    <th scope="col" className="px-3 py-2 font-medium">Model</th>
+                    <th scope="col" className="px-4 py-2.5 font-medium">
+                      Model
+                    </th>
                     {TASK_TYPES.map((task) => (
-                      <th key={task} scope="col" className="px-2 py-2 font-medium">
+                      <th
+                        key={task}
+                        scope="col"
+                        className="px-3 py-2.5 font-medium"
+                      >
                         {TASK_SHORT[task]}
                       </th>
                     ))}
@@ -337,17 +368,20 @@ export default function MethodologyPage() {
                 <tbody>
                   {MODELS.map((model) => (
                     <tr key={model.id} className="border-t border-line">
-                      <th scope="row" className="px-3 py-2 font-medium">
+                      <th scope="row" className="px-4 py-2.5 font-medium">
                         {model.name}
                         {model.tierUsesJudgment && (
-                          <span title="At least one tier is a judgment call"> †</span>
+                          <span title="At least one tier is a judgment call">
+                            {" "}
+                            †
+                          </span>
                         )}
-                        <span className="block text-[0.68rem] font-normal text-ink-soft">
+                        <span className="mt-0.5 block text-[0.6875rem] font-normal text-ink-soft">
                           {getProvider(model.providerId).name}
                         </span>
                       </th>
                       {TASK_TYPES.map((task) => (
-                        <td key={task} className="px-2 py-2">
+                        <td key={task} className="px-3 py-2.5">
                           <span className={TIER_CHIP[model.tiers[task]]}>
                             {TIER_LABELS[model.tiers[task]]}
                           </span>
@@ -358,28 +392,32 @@ export default function MethodologyPage() {
                 </tbody>
               </table>
             </div>
-            <details className="mt-3 rounded-lg border border-line bg-paper px-4 py-3">
+            <details className="mt-5 border-t border-line pt-4">
               <summary className="text-sm font-medium marker:content-none [&::-webkit-details-marker]:hidden">
-                Judgment calls ({MODELS.filter((m) => m.tierUsesJudgment).length} models)
+                Judgment calls (
+                {MODELS.filter((m) => m.tierUsesJudgment).length} models)
               </summary>
               <ul className="mt-3 space-y-2 text-xs leading-relaxed text-ink-soft">
-                {MODELS.filter((model) => model.tierUsesJudgment).map((model) => (
-                  <li key={model.id}>
-                    <span className="font-medium text-ink">
-                      {model.name} ({getProvider(model.providerId).name}):
-                    </span>{" "}
-                    {model.tierSource}
-                  </li>
-                ))}
+                {MODELS.filter((model) => model.tierUsesJudgment).map(
+                  (model) => (
+                    <li key={model.id}>
+                      <span className="font-medium text-ink">
+                        {model.name} (
+                        {getProvider(model.providerId).name}):
+                      </span>{" "}
+                      {model.tierSource}
+                    </li>
+                  ),
+                )}
               </ul>
             </details>
-            <p className="mt-3 text-xs text-ink-soft">
+            <p className="mt-4 t-meta">
               Source:{" "}
               <a
                 href="https://artificialanalysis.ai/leaderboards/models"
                 target="_blank"
                 rel="noreferrer"
-                className="font-medium text-moss underline underline-offset-2"
+                className="link"
               >
                 Artificial Analysis — Intelligence Index
               </a>
@@ -394,25 +432,25 @@ export default function MethodologyPage() {
             <p>USD per 1M tokens · checked {formatDate(PRICES_CHECKED_DATE)}</p>
           </SectionHeading>
 
-          <div className="mt-5 grid gap-3 md:grid-cols-2">
+          <div className="mt-8 grid gap-x-8 gap-y-8 md:grid-cols-2">
             {PROVIDERS.map((provider) => (
-              <div key={provider.id} className="card-flat p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-semibold">{provider.name}</h3>
+              <div key={provider.id} className="border-t border-line pt-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <h3 className="t-h3">{provider.name}</h3>
                   <a
                     href={provider.pricingUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs font-medium text-moss underline underline-offset-2"
+                    className="link text-xs"
                   >
                     Pricing page ↗
                   </a>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
+                <p className="mt-2.5 t-meta">
                   <span className="font-medium text-ink">Caching:</span>{" "}
                   {provider.cacheSummary}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-ink-soft">
+                <p className="mt-1.5 t-meta">
                   <span className="font-medium text-ink">Batch:</span>{" "}
                   {provider.batchSummary}
                 </p>
@@ -420,76 +458,102 @@ export default function MethodologyPage() {
             ))}
           </div>
 
-          <div className="mt-3 card-flat overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] border-collapse text-left text-xs">
-                <caption className="sr-only">
-                  Model prices in USD per million tokens, checked{" "}
-                  {formatDate(PRICES_CHECKED_DATE)}
-                </caption>
-                <thead className="bg-paper text-ink-soft">
-                  <tr>
-                    <th scope="col" className="px-3 py-2.5 font-medium">Model</th>
-                    <th scope="col" className="px-3 py-2.5 font-medium">Provider</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">Input</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">Output</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">Cached in</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-medium">Cache write</th>
-                    <th scope="col" className="px-3 py-2.5 font-medium">Batch / off-peak</th>
+          <div className="table-wrap mt-8">
+            <table className="w-full min-w-[860px] border-collapse text-left text-xs">
+              <caption className="sr-only">
+                Model prices in USD per million tokens, checked{" "}
+                {formatDate(PRICES_CHECKED_DATE)}
+              </caption>
+              <thead className="bg-paper text-ink-soft">
+                <tr>
+                  <th scope="col" className="px-4 py-2.5 font-medium">
+                    Model
+                  </th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">
+                    Provider
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2.5 text-right font-medium"
+                  >
+                    Input
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2.5 text-right font-medium"
+                  >
+                    Output
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2.5 text-right font-medium"
+                  >
+                    Cached in
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2.5 text-right font-medium"
+                  >
+                    Cache write
+                  </th>
+                  <th scope="col" className="px-4 py-2.5 font-medium">
+                    Batch / off-peak
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {MODELS.map((model) => (
+                  <tr key={model.id} className="border-t border-line">
+                    <th scope="row" className="px-4 py-3 font-medium">
+                      {model.name}
+                      <span className="mt-0.5 block text-[0.6875rem] font-normal text-ink-soft">
+                        {model.role}
+                      </span>
+                    </th>
+                    <td className="px-4 py-3 text-ink-soft">
+                      {getProvider(model.providerId).name}
+                    </td>
+                    <td className="px-4 py-3 text-right font-medium tabular">
+                      {formatPricePerM(model.inputPerM)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-medium tabular">
+                      {formatPricePerM(model.outputPerM)}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular">
+                      {model.cache ? formatPricePerM(model.cache.readPerM) : "—"}
+                    </td>
+                    <td className="px-4 py-3 text-right tabular">
+                      {model.cache
+                        ? formatPricePerM(model.cache.writePerM)
+                        : "—"}
+                    </td>
+                    <td className="px-4 py-3 leading-snug text-ink-soft">
+                      {model.batch ? model.batch.label : "Not modelled"}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {MODELS.map((model) => (
-                    <tr key={model.id} className="border-t border-line">
-                      <th scope="row" className="px-3 py-2.5 font-medium">
-                        {model.name}
-                        <span className="block text-[0.68rem] font-normal text-ink-soft">
-                          {model.role}
-                        </span>
-                      </th>
-                      <td className="px-3 py-2.5 text-ink-soft">
-                        {getProvider(model.providerId).name}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-medium tabular">
-                        {formatPricePerM(model.inputPerM)}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-medium tabular">
-                        {formatPricePerM(model.outputPerM)}
-                      </td>
-                      <td className="px-3 py-2.5 text-right tabular">
-                        {model.cache ? formatPricePerM(model.cache.readPerM) : "—"}
-                      </td>
-                      <td className="px-3 py-2.5 text-right tabular">
-                        {model.cache ? formatPricePerM(model.cache.writePerM) : "—"}
-                      </td>
-                      <td className="px-3 py-2.5 leading-snug text-ink-soft">
-                        {model.batch ? model.batch.label : "Not modelled"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <p className="mt-2 text-xs text-ink-soft">
-            Cache write is charged on the {(1 - CACHE_HIT_SHARE) * 100}% of cached
-            prefix tokens assumed to miss. Not modelled: Anthropic prompts over
-            100K, OpenAI over 272K, Gemini over 200K tokens.
+          <p className="mt-3 t-meta">
+            Cache write is charged on the {(1 - CACHE_HIT_SHARE) * 100}% of
+            cached prefix tokens assumed to miss. Not modelled: Anthropic
+            prompts over 100K, OpenAI over 272K, Gemini over 200K tokens.
           </p>
         </section>
 
         {/* AI intake */}
         <section aria-labelledby="intake">
           <SectionHeading id="intake" title="Plain-English intake">
-            <p>Zod validates the model output before anything reaches the engine.</p>
+            <p>
+              Zod validates the model output before anything reaches the engine.
+            </p>
           </SectionHeading>
-          <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {INTAKE_POINTS.map((card) => (
-              <div key={card.title} className="card-flat p-5">
-                <h3 className="text-sm font-semibold">{card.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                  {card.body}
-                </p>
+          <div className="mt-8 grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+            {INTAKE_POINTS.map((point) => (
+              <div key={point.title} className="border-t border-line pt-4">
+                <h3 className="text-sm font-semibold">{point.title}</h3>
+                <p className="mt-1.5 t-meta">{point.body}</p>
               </div>
             ))}
           </div>
@@ -498,23 +562,26 @@ export default function MethodologyPage() {
         {/* Privacy */}
         <section aria-labelledby="privacy">
           <SectionHeading id="privacy" title="What is stored" />
-          <div className="mt-5 card-flat p-5 text-sm leading-relaxed text-ink-soft">
-            <ul className="list-disc space-y-2 pl-5 marker:text-line-strong">
+          <div className="surface mt-6 p-6 t-body text-ink-soft sm:p-7">
+            <ul className="list-disc space-y-2.5 pl-5 marker:text-line-strong">
               <li>
                 <span className="font-medium text-ink">Share links:</span> lines
                 and report under a random 12-character id at{" "}
-                <code>/r/&lt;id&gt;</code>. No email, company, role or IP.
+                <code className="rounded bg-paper-deep px-1.5 py-0.5 font-mono text-xs text-ink">
+                  /r/&lt;id&gt;
+                </code>
+                . No email, company, role or IP.
               </li>
               <li>
                 <span className="font-medium text-ink">Leads:</span> email,
                 optional company, role and spend band, report id, delivery
-                status, salted IP hash and truncated user agent. Never shown on a
-                public page.
+                status, salted IP hash and truncated user agent. Never shown on
+                a public page.
               </li>
               <li>
-                <span className="font-medium text-ink">Email:</span> sent through
-                Resend when configured. Otherwise the lead is saved and the page
-                says no email was sent.
+                <span className="font-medium text-ink">Email:</span> sent
+                through Resend when configured. Otherwise the lead is saved and
+                the page says no email was sent.
               </li>
             </ul>
           </div>
@@ -523,8 +590,8 @@ export default function MethodologyPage() {
         {/* Limits */}
         <section aria-labelledby="limits">
           <SectionHeading id="limits" title="Not modelled" />
-          <div className="mt-5 card-flat p-5 text-sm leading-relaxed text-ink-soft">
-            <ul className="list-disc space-y-1.5 pl-5 marker:text-line-strong">
+          <div className="surface mt-6 p-6 t-body text-ink-soft sm:p-7">
+            <ul className="list-disc space-y-2 pl-5 marker:text-line-strong">
               <li>Retries, failed requests, moderation calls and evals.</li>
               <li>
                 Long-context surcharges: Anthropic &gt;100K, OpenAI &gt;272K,
@@ -544,7 +611,7 @@ export default function MethodologyPage() {
               <li>Free tiers.</li>
             </ul>
           </div>
-          <div className="mt-6">
+          <div className="mt-8">
             <Link href="/#estimator" className="btn btn-primary">
               Run the estimator
             </Link>

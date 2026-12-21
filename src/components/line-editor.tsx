@@ -54,11 +54,11 @@ function FieldShell({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1 text-xs font-medium text-rust">
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs leading-relaxed text-ink-soft">
+        <p id={`${id}-hint`} className="mt-1.5 t-meta">
           {hint}
         </p>
       ) : null}
@@ -124,23 +124,23 @@ export function LineEditor({
 
   return (
     <article
-      className="rounded-[10px] border border-line bg-card p-4 sm:p-5"
+      className="surface p-5 sm:p-6"
       aria-label={`Workload line ${index + 1}`}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-ink text-xs font-semibold text-white tabular">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-line bg-paper text-xs font-semibold text-ink-soft tabular">
             {index + 1}
           </span>
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
-              <h3 className="truncate text-base font-semibold tracking-tight">
+              <h3 className="truncate text-base font-semibold tracking-[-0.012em]">
                 {line.label.trim() || `Workload line ${index + 1}`}
               </h3>
-              {line.aiExtracted && <span className="chip chip-moss">From AI</span>}
+              {line.aiExtracted && <span className="chip chip-accent">From AI</span>}
             </div>
             {!open && (
-              <p className="mt-0.5 truncate text-xs text-ink-soft">
+              <p className="mt-1 truncate t-meta">
                 {currentModel?.name ?? "No model"} ·{" "}
                 {line.requestsPerMonth.trim() || "0"} req/mo · {taskLabel}
               </p>
@@ -148,7 +148,7 @@ export function LineEditor({
           </div>
         </div>
         {hasErrors ? (
-          <span className="chip chip-amber">Fix errors</span>
+          <span className="chip chip-warn">Fix errors</span>
         ) : (
           <button
             type="button"
@@ -168,16 +168,16 @@ export function LineEditor({
         onFocusCapture={() => {
           if (!expanded) setExpanded(true);
         }}
-        className="mt-4"
+        className="mt-5 border-t border-line pt-5"
       >
         {line.aiNote && (
-          <p className="mb-4 rounded-lg bg-paper px-3 py-2 text-sm text-ink-soft">
+          <p className="notice mb-5 text-ink-soft">
             <span className="font-medium text-ink">From your description:</span>{" "}
             “{line.aiNote}”
           </p>
         )}
 
-        <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-6">
           <FieldShell
             id={ids.label}
             label="Label"
@@ -374,11 +374,11 @@ export function LineEditor({
                 onChange={(event) =>
                   onChange(line.key, { prefixPct: event.target.value })
                 }
-                className="h-2 w-full cursor-pointer"
+                className="h-1.5 w-full cursor-pointer"
               />
               <output
                 htmlFor={ids.prefix}
-                className="w-14 shrink-0 rounded-md border border-line bg-white px-2 py-1 text-center text-sm font-semibold tabular"
+                className="flex h-9 w-14 shrink-0 items-center justify-center rounded-lg border border-line bg-paper px-2 text-sm font-semibold tabular"
               >
                 {prefixValue}%
               </output>
@@ -404,11 +404,11 @@ export function LineEditor({
                 onChange={(event) =>
                   onChange(line.key, { batchPct: event.target.value })
                 }
-                className="h-2 w-full cursor-pointer"
+                className="h-1.5 w-full cursor-pointer"
               />
               <output
                 htmlFor={ids.batch}
-                className="w-14 shrink-0 rounded-md border border-line bg-white px-2 py-1 text-center text-sm font-semibold tabular"
+                className="flex h-9 w-14 shrink-0 items-center justify-center rounded-lg border border-line bg-paper px-2 text-sm font-semibold tabular"
               >
                 {batchValue}%
               </output>
@@ -416,7 +416,7 @@ export function LineEditor({
           </FieldShell>
         </div>
 
-        <div className="mt-4 flex items-center justify-end gap-1.5 border-t border-line pt-3">
+        <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-5">
           <button
             type="button"
             className="btn btn-soft btn-sm"
@@ -427,7 +427,7 @@ export function LineEditor({
           </button>
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="btn btn-danger-ghost btn-sm"
             onClick={() => onRemove(line.key)}
             disabled={count <= 1}
             title={count <= 1 ? "Keep at least one workload line" : "Remove this line"}

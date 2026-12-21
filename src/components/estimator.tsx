@@ -364,25 +364,42 @@ export function Estimator() {
 
   const leadReportId = share.status === "success" && !share.stale ? share.id : undefined;
 
+  const aiStatusLabel =
+    aiInfo === null
+      ? "Checking AI…"
+      : aiDisabled
+        ? "AI off"
+        : aiBudgetExhausted
+          ? "Daily AI limit reached"
+          : aiInfo.configured
+            ? `AI ready · ${aiInfo.model}`
+            : "AI off";
+  const aiStatusTone = aiBudgetExhausted
+    ? "chip chip-warn"
+    : aiInfo?.configured
+      ? "chip chip-accent"
+      : "chip";
+
   return (
     <section
       id="estimator"
       aria-labelledby="estimator-title"
-      className="scroll-mt-20 space-y-5"
+      className="scroll-mt-24 space-y-8"
     >
       <div>
-        <h2
-          id="estimator-title"
-          className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
-        >
+        <h2 id="estimator-title" className="t-h2">
           Estimate your LLM spend
         </h2>
+        <p className="mt-2 max-w-2xl t-meta">
+          Describe a workload in plain English or edit the lines by hand.
+          Nothing is priced until a line is valid.
+        </p>
       </div>
 
       {/* Examples */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-ink-soft">Examples</span>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Example workloads">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="t-eyebrow">Examples</span>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Example workloads">
           {EXAMPLE_WORKLOADS.map((example) => {
             const active = example.id === exampleId;
             return (
@@ -391,11 +408,7 @@ export function Estimator() {
                 type="button"
                 onClick={() => loadExample(example.id)}
                 aria-pressed={active}
-                className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
-                  active
-                    ? "border-ink bg-ink text-white"
-                    : "border-line bg-card text-ink hover:border-ink"
-                }`}
+                className="btn-chip"
               >
                 {example.name}
               </button>
@@ -403,7 +416,7 @@ export function Estimator() {
           })}
         </div>
         {restoredDraft && !activeExample && (
-          <span className="chip chip-moss">Draft restored</span>
+          <span className="chip chip-accent">Draft restored</span>
         )}
       </div>
 
@@ -416,39 +429,21 @@ export function Estimator() {
             id: "describe",
             label: "Describe",
             content: (
-              <div className="space-y-4">
+              <div className="space-y-6">
       {/* Step 1 — plain-English intake */}
-      <div className="card p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="surface p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h3 className="text-lg font-semibold tracking-tight">
-              Describe your stack
-            </h3>
+            <h3 className="t-h3">Describe your stack</h3>
+            <p className="mt-1 max-w-xl t-meta">
+              Paste a paragraph about your models and volume. We&apos;ll
+              extract editable lines for you to review.
+            </p>
           </div>
-          <span
-            className={`chip ${
-              aiDisabled
-                ? "chip-amber"
-                : aiBudgetExhausted
-                  ? "chip-amber"
-                  : aiInfo?.configured
-                    ? "chip-moss"
-                    : ""
-            }`}
-          >
-            {aiInfo === null
-              ? "Checking…"
-              : aiDisabled
-                ? "AI off"
-                : aiBudgetExhausted
-                  ? "Daily AI limit reached"
-                  : aiInfo.configured
-                    ? `AI ready · ${aiInfo.model}`
-                    : "AI off"}
-          </span>
+          <span className={aiStatusTone}>{aiStatusLabel}</span>
         </div>
 
-        <form onSubmit={handleAiSubmit} className="mt-4">
+        <form onSubmit={handleAiSubmit} className="mt-5">
           <label htmlFor="ai-description" className="sr-only">
             Describe your LLM workload
           </label>
@@ -462,7 +457,7 @@ export function Estimator() {
             placeholder="e.g. We run a support assistant on GPT-6.3 Astra: 180k requests/month, 6k tokens in, 500 out. 45% of input repeats."
             aria-describedby="ai-help"
           />
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-ink-soft">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 t-meta">
             <span id="ai-help">
               <span className="tabular">
                 {description.length.toLocaleString("en-US")} /{" "}
@@ -482,17 +477,18 @@ export function Estimator() {
           </div>
 
           {aiDisabled && (
-            <p className="mt-3 rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink-soft">
-              AI intake is off. Use the Workload tab.
+            <p className="notice mt-4">
+              AI intake is off. Use the Workload tab to enter lines manually.
             </p>
           )}
           {aiBudgetExhausted && (
-            <p className="mt-3 rounded-lg border border-amber-line bg-amber-bg px-3.5 py-2.5 text-sm text-ink">
-              Daily AI budget reached. Resets 00:00 UTC.
+            <p className="notice notice-warn mt-4">
+              Daily AI budget reached. Resets at 00:00 UTC — the manual form is
+              still available.
             </p>
           )}
 
-          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
               type="submit"
               className="btn btn-primary"
@@ -506,13 +502,13 @@ export function Estimator() {
             >
               {aiLoading ? "Reading…" : "Extract lines"}
             </button>
-            <span className="text-xs text-ink-soft">Try:</span>
-            <div className="flex flex-wrap gap-1.5">
+            <span className="t-eyebrow">Or try</span>
+            <div className="flex flex-wrap gap-2">
               {AI_SAMPLES.map((sample) => (
                 <button
                   key={sample.label}
                   type="button"
-                  className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-ink"
+                  className="btn-chip"
                   onClick={() => {
                     setDescription(sample.text);
                     setAiError(null);
@@ -525,18 +521,15 @@ export function Estimator() {
           </div>
 
           {aiError && (
-            <div
-              role="alert"
-              className="mt-4 rounded-lg border border-[#ecc7bf] bg-rust-bg px-4 py-3 text-sm text-ink"
-            >
+            <div role="alert" className="notice notice-danger mt-5">
               <p>
-                <span className="font-semibold">Extraction failed. </span>
+                <span className="font-medium">Extraction failed. </span>
                 {aiError}
               </p>
               <button
                 type="button"
                 onClick={() => setView("workload")}
-                className="mt-1.5 inline-flex font-medium text-moss underline underline-offset-2"
+                className="link mt-2"
               >
                 Edit the lines manually
               </button>
@@ -548,40 +541,42 @@ export function Estimator() {
       {/* Review step — nothing is costed until the user applies these lines */}
       {pending && (
         <div
-          className="card-flat border-moss/40 p-5 sm:p-6"
+          className="surface p-6 sm:p-7"
           role="region"
           aria-labelledby="pending-title"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h3 id="pending-title" className="text-xl font-semibold tracking-tight">
+              <p className="t-eyebrow text-accent">Review</p>
+              <h3 id="pending-title" className="mt-1 t-h3">
                 Check these lines
               </h3>
-              <p className="mt-1 text-sm text-ink-soft">
-                <span className="inferred-tag">Inferred</span> = guessed. Nothing
-                is priced until you apply.
+              <p className="mt-2 t-meta">
+                <span className="inferred-tag">Inferred</span> means guessed.
+                Nothing is priced until you apply.
               </p>
             </div>
-            <span className="chip chip-lime">
-              {pending.lines.length} line{pending.lines.length === 1 ? "" : "s"}
+            <span className="chip chip-quiet tabular">
+              {pending.lines.length} line
+              {pending.lines.length === 1 ? "" : "s"}
             </span>
           </div>
 
           {pending.notes && (
-            <p className="mt-3 rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink-soft">
+            <p className="notice mt-5 text-ink-soft">
               <span className="font-medium text-ink">Notes:</span>{" "}
               {pending.notes}
             </p>
           )}
           {pending.warnings.length > 0 && (
-            <ul className="mt-3 space-y-1 rounded-lg border border-amber-line bg-amber-bg px-4 py-3 text-sm text-ink">
+            <ul className="notice notice-warn mt-4 space-y-1">
               {pending.warnings.map((warning) => (
                 <li key={warning}>• {warning}</li>
               ))}
             </ul>
           )}
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-5 divide-y divide-line border-y border-line">
             {pending.lines.map((line, index) => {
               const inferred = new Set<InferredField>(line.inferredFields);
               const providerName = getProvider(line.providerId).name;
@@ -590,25 +585,22 @@ export function Estimator() {
               const shareFieldsInferred =
                 inferred.has("repeatedPrefixShare") || inferred.has("batchableShare");
               return (
-                <div
-                  key={`${line.modelId}-${index}`}
-                  className="rounded-lg border border-line bg-white p-4"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold">
+                <div key={`${line.modelId}-${index}`} className="py-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-3">
+                    <p className="font-medium">
                       Line {index + 1}: {line.modelName}{" "}
-                      <span className="font-medium text-ink-soft">· {providerName}</span>
+                      <span className="font-normal text-ink-soft">
+                        · {providerName}
+                      </span>
                     </p>
                     <span className="chip tabular">
                       {formatCompactNumber(line.requestsPerMonth)} req/mo
                     </span>
                   </div>
                   {line.note && (
-                    <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                      “{line.note}”
-                    </p>
+                    <p className="mt-2 t-meta">“{line.note}”</p>
                   )}
-                  <dl className="mt-3 grid gap-x-5 gap-y-2.5 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                  <dl className="mt-4 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                     <PendingField label="Model" inferred={inferred.has("model")}>
                       {line.modelName}
                     </PendingField>
@@ -656,7 +648,7 @@ export function Estimator() {
             })}
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <button type="button" className="btn btn-primary" onClick={applyPending}>
               Apply {pending.lines.length === 1 ? "line" : "lines"}
             </button>
@@ -668,7 +660,7 @@ export function Estimator() {
               Discard
             </button>
             {pending.meta && (
-              <span className="text-xs text-ink-soft tabular">
+              <span className="t-meta tabular">
                 Parsed by {pending.meta.model} ·{" "}
                 {pending.meta.costUsd < 0.01
                   ? `$${pending.meta.costUsd.toFixed(4)}`
@@ -691,10 +683,10 @@ export function Estimator() {
       <section
         id="workload"
         aria-labelledby="workload-title"
-        className="scroll-mt-24 space-y-4"
+        className="scroll-mt-24 space-y-5"
       >
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="workload-title" className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="workload-title" className="t-h2">
             Your workload
           </h2>
           <span className="chip tabular">
@@ -702,7 +694,7 @@ export function Estimator() {
           </span>
         </div>
 
-        <div className="space-y-3.5">
+        <div className="space-y-4">
           {validated.map((item, index) => (
             <LineEditor
               key={item.editable.key}
@@ -726,6 +718,9 @@ export function Estimator() {
           >
             + Add line
           </button>
+          <p className="t-meta">
+            Up to {MAX_LINES} lines. Changes save in this browser.
+          </p>
         </div>
       </section>
               </>
@@ -737,13 +732,10 @@ export function Estimator() {
             content: (
               <>
       {/* Results */}
-      <div id="results" className="scroll-mt-24 space-y-5">
+      <div id="results" className="scroll-mt-24 space-y-6">
         {invalidLines.length > 0 && (
-          <div
-            role="status"
-            className="rounded-lg border border-amber-line bg-amber-bg px-4 py-3 text-sm text-ink"
-          >
-            <span className="font-semibold">
+          <div role="status" className="notice notice-warn">
+            <span className="font-medium">
               Line{invalidLines.length === 1 ? "" : "s"}{" "}
               {invalidLines.map((item) => item.index + 1).join(", ")}{" "}
               {invalidLines.length === 1 ? "is" : "are"} not priced:{" "}
@@ -755,9 +747,15 @@ export function Estimator() {
         {result ? (
           <>
             {/* Share link */}
-            <div className="card-flat p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold">Share this estimate</p>
+            <div className="surface p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium">Share this estimate</p>
+                  <p className="mt-1 max-w-xl t-meta">
+                    Anyone with the link sees the numbers and lines — never your
+                    email, company or role.
+                  </p>
+                </div>
                 {share.status !== "success" && (
                   <button
                     type="button"
@@ -778,14 +776,14 @@ export function Estimator() {
               </div>
 
               {share.status === "error" && (
-                <p role="alert" className="mt-2 text-sm font-medium text-rust">
+                <p role="alert" className="notice notice-danger mt-4">
                   {share.message}
                 </p>
               )}
 
               {share.status === "success" && (
-                <div className="mt-3 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="mt-4 space-y-3">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <label htmlFor="share-url" className="sr-only">
                       Shareable report URL
                     </label>
@@ -799,7 +797,7 @@ export function Estimator() {
                     />
                     <button
                       type="button"
-                      className="btn btn-primary btn-sm"
+                      className="btn btn-primary btn-sm w-full sm:w-auto"
                       onClick={() => {
                         void copyShareUrl();
                       }}
@@ -810,20 +808,21 @@ export function Estimator() {
                       href={`/r/${share.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn btn-ghost btn-sm"
+                      className="btn btn-ghost btn-sm w-full sm:w-auto"
                     >
                       Open report ↗
                     </Link>
                   </div>
                   {copyFailed && (
-                    <p className="text-xs font-medium text-rust">
-                      Copy failed — copy the link manually.
+                    <p className="text-xs font-medium text-danger">
+                      Copy failed — select the link and copy it manually.
                     </p>
                   )}
                   {share.stale && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-xs font-medium text-amber">
-                        Out of date.
+                    <div className="flex flex-wrap items-center gap-3">
+                      <p className="t-meta text-warn">
+                        Out of date — the lines changed after this link was
+                        created.
                       </p>
                       <button
                         type="button"
@@ -849,8 +848,19 @@ export function Estimator() {
             />
           </>
         ) : (
-          <div className="card-flat p-6 text-center">
-            <p className="text-base font-medium">Add a valid line to see your estimate.</p>
+          <div className="surface p-8 text-center">
+            <p className="t-h3">No priced lines yet</p>
+            <p className="mx-auto mt-2 max-w-md t-meta">
+              Add at least one line with a model, request volume and token
+              counts to see cost and savings.
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary mt-5"
+              onClick={() => setView("workload")}
+            >
+              Edit workload lines
+            </button>
           </div>
         )}
       </div>
@@ -878,7 +888,7 @@ function PendingField({
         {label}
         {inferred && <span className="inferred-tag">Inferred</span>}
       </dt>
-      <dd className="mt-0.5 font-semibold text-ink">{children}</dd>
+      <dd className="mt-1.5 text-sm font-medium text-ink">{children}</dd>
     </div>
   );
 }
