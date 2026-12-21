@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Estimator } from "@/components/estimator";
+import { Tabs } from "@/components/tabs";
 import { MODELS, PRICES_CHECKED_DATE, PROVIDERS } from "@/lib/catalog";
 import { LEVER_META, computeReport, type LeverKey } from "@/lib/engine";
 import { EXAMPLE_WORKLOADS } from "@/lib/examples";
@@ -190,100 +191,123 @@ export default function Home() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Estimator />
 
-        {/* How it works */}
-        <section aria-labelledby="levers-title" className="mt-20">
-          <h2
-            id="levers-title"
-            className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
-          >
-            Five levers, in order.
-          </h2>
-          <p className="mt-2 text-ink-soft">
-            Each one only touches what the last lever leaves behind.
-          </p>
-          <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {LEVER_META.map((lever) => (
-              <li key={lever.key} className="card-flat p-4">
-                <span className="text-sm font-semibold text-moss tabular">
-                  {lever.step}
-                </span>
-                <h3 className="mt-1.5 text-base font-semibold tracking-tight">
-                  {lever.name}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                  {LEVER_SUMMARIES[lever.key]}
-                </p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3 text-sm text-ink-soft">
-            Cache assumptions, routing shares and prices are in{" "}
-            <Link
-              href="/methodology"
-              className="font-medium text-moss underline underline-offset-2"
-            >
-              the methodology
-            </Link>
-            .
-          </p>
-        </section>
-
-        {/* Honesty */}
-        <section aria-labelledby="honest-title" className="mt-20">
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-            <div>
-              <h2
-                id="honest-title"
-                className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
-              >
-                Sometimes the answer is don&apos;t switch.
-              </h2>
-              <p className="mt-2 text-ink-soft">
-                Small savings, lean stacks or a quality gap: the report says so.
-              </p>
-            </div>
-            <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-              {HONEST_POINTS.map((item) => (
-                <div key={item.title} className="border-t border-line pt-3">
-                  <h3 className="text-sm font-semibold">{item.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                    {item.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section aria-labelledby="faq-title" className="mt-20">
-          <h2
-            id="faq-title"
-            className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
-          >
-            FAQ
-          </h2>
-          <div className="mt-5 max-w-3xl border-y border-line">
-            {FAQS.map((faq) => (
-              <details
-                key={faq.question}
-                className="group border-b border-line last:border-b-0"
-              >
-                <summary className="flex items-center justify-between gap-4 py-4 text-base font-semibold tracking-tight marker:content-none [&::-webkit-details-marker]:hidden">
-                  {faq.question}
-                  <span
-                    aria-hidden="true"
-                    className="text-lg font-normal leading-none text-ink-soft transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="max-w-2xl pb-4 text-sm leading-relaxed text-ink-soft">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
+        {/* Learn more */}
+        <section aria-label="How it works" className="mt-16">
+          <Tabs
+            ariaLabel="How it works, honesty and FAQ"
+            defaultValue="levers"
+            items={[
+              {
+                id: "levers",
+                label: "Five levers",
+                content: (
+                  <section aria-labelledby="levers-title">
+                    <h2
+                      id="levers-title"
+                      className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
+                    >
+                      Five levers, in order.
+                    </h2>
+                    <p className="mt-2 text-ink-soft">
+                      Each one only touches what the last lever leaves behind.
+                    </p>
+                    <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                      {LEVER_META.map((lever) => (
+                        <li key={lever.key} className="card-flat p-4">
+                          <span className="text-sm font-semibold text-moss tabular">
+                            {lever.step}
+                          </span>
+                          <h3 className="mt-1.5 text-base font-semibold tracking-tight">
+                            {lever.name}
+                          </h3>
+                          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+                            {LEVER_SUMMARIES[lever.key]}
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="mt-3 text-sm text-ink-soft">
+                      Cache assumptions, routing shares and prices are in{" "}
+                      <Link
+                        href="/methodology"
+                        className="font-medium text-moss underline underline-offset-2"
+                      >
+                        the methodology
+                      </Link>
+                      .
+                    </p>
+                  </section>
+                ),
+              },
+              {
+                id: "honesty",
+                label: "Honesty",
+                content: (
+                  <section aria-labelledby="honest-title">
+                    <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+                      <div>
+                        <h2
+                          id="honest-title"
+                          className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
+                        >
+                          Sometimes the answer is don&apos;t switch.
+                        </h2>
+                        <p className="mt-2 text-ink-soft">
+                          Small savings, lean stacks or a quality gap: the report
+                          says so.
+                        </p>
+                      </div>
+                      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                        {HONEST_POINTS.map((item) => (
+                          <div key={item.title} className="border-t border-line pt-3">
+                            <h3 className="text-sm font-semibold">{item.title}</h3>
+                            <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                              {item.body}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                ),
+              },
+              {
+                id: "faq",
+                label: "FAQ",
+                content: (
+                  <section aria-labelledby="faq-title">
+                    <h2
+                      id="faq-title"
+                      className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
+                    >
+                      FAQ
+                    </h2>
+                    <div className="mt-5 max-w-3xl border-y border-line">
+                      {FAQS.map((faq) => (
+                        <details
+                          key={faq.question}
+                          className="group border-b border-line last:border-b-0"
+                        >
+                          <summary className="flex items-center justify-between gap-4 py-4 text-base font-semibold tracking-tight marker:content-none [&::-webkit-details-marker]:hidden">
+                            {faq.question}
+                            <span
+                              aria-hidden="true"
+                              className="text-lg font-normal leading-none text-ink-soft transition-transform group-open:rotate-45"
+                            >
+                              +
+                            </span>
+                          </summary>
+                          <p className="max-w-2xl pb-4 text-sm leading-relaxed text-ink-soft">
+                            {faq.answer}
+                          </p>
+                        </details>
+                      ))}
+                    </div>
+                  </section>
+                ),
+              },
+            ]}
+          />
         </section>
       </div>
     </main>

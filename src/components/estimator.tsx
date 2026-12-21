@@ -13,6 +13,7 @@ import {
 import { LeadForm, type LeadFormMode } from "@/components/lead-form";
 import { LineEditor } from "@/components/line-editor";
 import { ResultsView } from "@/components/results-view";
+import { Tabs } from "@/components/tabs";
 import {
   QUALITY_LABELS,
   TASK_LABELS,
@@ -73,6 +74,8 @@ type ShareState =
   | { status: "error"; message: string }
   | { status: "success"; id: string; url: string; stale: boolean };
 
+type EstimatorView = "describe" | "workload" | "results";
+
 const AI_SAMPLES: Array<{ label: string; text: string }> = [
   {
     label: "Support RAG SaaS",
@@ -107,6 +110,7 @@ export function Estimator() {
   const { lines, exampleId, restored: restoredDraft } = draft;
 
   // Plain-English intake state
+  const [view, setView] = useState<EstimatorView>("describe");
   const [aiInfo, setAiInfo] = useState<AiPublicStatus | null>(null);
   const [description, setDescription] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
@@ -238,6 +242,7 @@ export function Estimator() {
     setPending(null);
     setAiError(null);
     setShare(markStale);
+    setView("results");
   }
 
   // ──────────────────────────── AI intake ─────────────────────────────────
@@ -289,6 +294,7 @@ export function Estimator() {
     updateDraft(() => ({ lines: nextLines, exampleId: null, restored: false }));
     setPending(null);
     setShare(markStale);
+    setView("results");
     window.setTimeout(() => {
       document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
@@ -402,6 +408,16 @@ export function Estimator() {
         )}
       </div>
 
+      <Tabs
+        ariaLabel="Estimator steps"
+        value={view}
+        onChange={(id) => setView(id as EstimatorView)}
+        items={[
+          {
+            id: "describe",
+            label: "Describe",
+            content: (
+              <div className="space-y-4">
       {/* Step 1 — plain-English intake */}
       <div className="card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -521,12 +537,13 @@ export function Estimator() {
                 <span className="font-semibold">Extraction failed. </span>
                 {aiError}
               </p>
-              <a
-                href="#workload"
+              <button
+                type="button"
+                onClick={() => setView("workload")}
                 className="mt-1.5 inline-flex font-medium text-moss underline underline-offset-2"
               >
-                Use the form below
-              </a>
+                Edit the lines manually
+              </button>
             </div>
           )}
         </form>
@@ -665,7 +682,15 @@ export function Estimator() {
           </div>
         </div>
       )}
-
+              </div>
+            ),
+          },
+          {
+            id: "workload",
+            label: "Workload",
+            badge: lines.length,
+            content: (
+              <>
       {/* Step 2 — line-by-line editor */}
       <section
         id="workload"
@@ -724,7 +749,14 @@ export function Estimator() {
           </span>
         </div>
       </section>
-
+              </>
+            ),
+          },
+          {
+            id: "results",
+            label: "Results",
+            content: (
+              <>
       {/* Results */}
       <div id="results" className="scroll-mt-24 space-y-5">
         {invalidLines.length > 0 && (
@@ -852,6 +884,11 @@ export function Estimator() {
           </div>
         )}
       </div>
+              </>
+            ),
+          },
+        ]}
+      />
     </section>
   );
 }
