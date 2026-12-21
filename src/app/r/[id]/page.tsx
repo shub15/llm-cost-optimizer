@@ -82,7 +82,7 @@ export default async function ReportPage({ params }: ReportPageProps) {
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
             Shared {formatDate(report.createdAt)} · {report.lines.length} line
-            {report.lines.length === 1 ? "" : "s"} · public link
+            {report.lines.length === 1 ? "" : "s"}
           </p>
         </div>
         <Link href="/#estimator" className="btn btn-primary btn-sm">

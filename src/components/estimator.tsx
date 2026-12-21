@@ -160,7 +160,6 @@ export function Estimator() {
     .filter((item) => item.errors.length > 0);
 
   const activeExample = EXAMPLE_WORKLOADS.find((example) => example.id === exampleId);
-  const hasAiLines = lines.some((line) => line.aiExtracted);
   const maxAiChars = aiInfo?.maxInputChars ?? DEFAULT_MAX_AI_CHARS;
   const aiBudgetExhausted = aiInfo?.configured === true && aiInfo.remainingUsd <= 0.000001;
   const aiDisabled = aiInfo?.configured === false;
@@ -425,9 +424,6 @@ export function Estimator() {
             <h3 className="text-lg font-semibold tracking-tight">
               Describe your stack
             </h3>
-            <p className="mt-1 text-sm text-ink-soft">
-              We&apos;ll extract workload lines for you to check.
-            </p>
           </div>
           <span
             className={`chip ${
@@ -472,7 +468,7 @@ export function Estimator() {
                 {description.length.toLocaleString("en-US")} /{" "}
                 {maxAiChars.toLocaleString("en-US")}
               </span>{" "}
-              · Sent to the AI model to extract lines, not stored.
+              · Not stored
             </span>
             {aiInfo?.configured && (
               <span className="tabular">
@@ -487,12 +483,12 @@ export function Estimator() {
 
           {aiDisabled && (
             <p className="mt-3 rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink-soft">
-              AI intake is off on this server. Use the form below.
+              AI intake is off. Use the Workload tab.
             </p>
           )}
           {aiBudgetExhausted && (
             <p className="mt-3 rounded-lg border border-amber-line bg-amber-bg px-3.5 py-2.5 text-sm text-ink">
-              Daily AI budget used up. Resets at 00:00 UTC.
+              Daily AI budget reached. Resets 00:00 UTC.
             </p>
           )}
 
@@ -562,8 +558,8 @@ export function Estimator() {
                 Check these lines
               </h3>
               <p className="mt-1 text-sm text-ink-soft">
-                Anything tagged <span className="inferred-tag">Inferred</span>{" "}
-                was guessed. Nothing is priced until you apply.
+                <span className="inferred-tag">Inferred</span> = guessed. Nothing
+                is priced until you apply.
               </p>
             </div>
             <span className="chip chip-lime">
@@ -698,26 +694,13 @@ export function Estimator() {
         className="scroll-mt-24 space-y-4"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="workload-title" className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
-              Your workload
-            </h2>
-            <p className="mt-1 text-sm text-ink-soft">
-              One line per group of requests. Shorthand like{" "}
-              <span className="font-mono text-[0.85em]">180k</span> works.
-            </p>
-          </div>
+          <h2 id="workload-title" className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
+            Your workload
+          </h2>
           <span className="chip tabular">
             {lines.length} / {MAX_LINES} lines
           </span>
         </div>
-
-        {hasAiLines && (
-          <p className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-line bg-amber-bg px-3.5 py-2.5 text-sm text-ink">
-            <span className="chip chip-amber">From AI</span>
-            Estimated fields are tagged. Edit to confirm.
-          </p>
-        )}
 
         <div className="space-y-3.5">
           {validated.map((item, index) => (
@@ -743,10 +726,6 @@ export function Estimator() {
           >
             + Add line
           </button>
-          <span className="text-xs text-ink-soft tabular">
-            {workloadLines.length} of {lines.length} line
-            {lines.length === 1 ? "" : "s"} priced
-          </span>
         </div>
       </section>
               </>
@@ -777,13 +756,8 @@ export function Estimator() {
           <>
             {/* Share link */}
             <div className="card-flat p-4 sm:p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold">Share this estimate</p>
-                  <p className="mt-0.5 text-sm text-ink-soft">
-                    Public link with your lines and results. No contact details.
-                  </p>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold">Share this estimate</p>
                 {share.status !== "success" && (
                   <button
                     type="button"
@@ -846,10 +820,10 @@ export function Estimator() {
                       Copy failed — copy the link manually.
                     </p>
                   )}
-                  {share.stale ? (
+                  {share.stale && (
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-xs font-medium text-amber">
-                        Out of date. Create a new link.
+                        Out of date.
                       </p>
                       <button
                         type="button"
@@ -861,10 +835,6 @@ export function Estimator() {
                         Create new link
                       </button>
                     </div>
-                  ) : (
-                    <p className="text-xs text-ink-soft">
-                      Snapshot — changes only when you recreate it.
-                    </p>
                   )}
                 </div>
               )}

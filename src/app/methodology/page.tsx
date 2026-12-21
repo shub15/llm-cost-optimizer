@@ -106,9 +106,8 @@ export default function MethodologyPage() {
         <h1 className="text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
           Methodology
         </h1>
-        <p className="mt-3 text-lg leading-relaxed text-ink-soft">
-          Every number comes from one deterministic function. Prices are
-          official list prices checked {formatDate(PRICES_CHECKED_DATE)}.
+        <p className="mt-3 text-ink-soft">
+          Prices checked {formatDate(PRICES_CHECKED_DATE)}.
         </p>
       </div>
 
@@ -128,11 +127,6 @@ export default function MethodologyPage() {
         {/* Levers */}
         <section aria-labelledby="levers">
           <SectionHeading id="levers" title="Five levers, in fixed order">
-            <p>
-              A workload is a list of lines. Each line is one group of similar
-              requests: current model, monthly requests, input and output tokens,
-              task, quality bar, repeated-prefix share and waitable share.
-            </p>
             <p>
               List cost per line is{" "}
               <code>R × (I × P_in + O × P_out) ÷ 1,000,000</code>.
@@ -210,9 +204,7 @@ export default function MethodologyPage() {
           <div className="mt-5 rounded-lg border border-line bg-paper px-4 py-3 text-sm">
             <p className="font-medium text-ink">The five levers add up exactly</p>
             <p className="mt-1 text-ink-soft">
-              Each lever is the drop from the subtotal before it to the subtotal
-              after it, so they sum to current minus optimised. A lever that does
-              not apply is $0.
+              They sum to current minus optimised. Inactive levers are $0.
             </p>
           </div>
         </section>
@@ -232,21 +224,15 @@ export default function MethodologyPage() {
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <div className="card-flat p-5">
               <p className="text-sm font-semibold">Under $50/month</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                No call pitch. Price alerts instead.
-              </p>
+              <p className="mt-1.5 text-sm text-ink-soft">Alerts only.</p>
             </div>
             <div className="card-flat p-5">
               <p className="text-sm font-semibold">Already efficient</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                Under 5% saved by the four levers. The report says so.
-              </p>
+              <p className="mt-1.5 text-sm text-ink-soft">Under 5% saved.</p>
             </div>
             <div className="card-flat p-5">
               <p className="text-sm font-semibold">Over $1,000/month</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                Committed capacity becomes the headline, with a 30-minute call.
-              </p>
+              <p className="mt-1.5 text-sm text-ink-soft">30-minute call + savings plan.</p>
             </div>
           </div>
           <p className="mt-3 rounded-lg border border-amber-line bg-amber-bg px-4 py-3 text-sm text-ink">
@@ -272,10 +258,6 @@ export default function MethodologyPage() {
               <h3 className="text-base font-semibold">
                 Minimum tier by quality bar
               </h3>
-              <p className="mt-1 text-sm text-ink-soft">
-                &ldquo;Cheapest that works&rdquo; and routing use the
-                works-floor.
-              </p>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[460px] border-collapse text-left text-xs">
                   <thead className="bg-paper text-ink-soft">
@@ -319,10 +301,6 @@ export default function MethodologyPage() {
               <h3 className="text-base font-semibold">
                 Easy-request routing shares
               </h3>
-              <p className="mt-1 text-sm text-ink-soft">
-                Share of requests sent to a cheaper model that clears the
-                works-floor.
-              </p>
               <ul className="mt-3 space-y-2.5">
                 {TASK_TYPES.map((task) => (
                   <li key={task} className="flex items-baseline gap-3 text-sm">
@@ -340,11 +318,10 @@ export default function MethodologyPage() {
           </div>
 
           <div className="mt-3 card-flat p-5">
-            <h3 className="text-base font-semibold">Tier matrix</h3>
-            <p className="mt-1 text-sm text-ink-soft">
-              Tier per model per task. † marks a model with at least one judgment
-              call.
-            </p>
+            <h3 className="text-base font-semibold">
+              Tier matrix{" "}
+              <span className="font-normal text-ink-soft">(† judgment call)</span>
+            </h3>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-left text-xs">
                 <thead className="bg-paper text-ink-soft">
@@ -414,11 +391,7 @@ export default function MethodologyPage() {
         {/* Pricing */}
         <section aria-labelledby="pricing">
           <SectionHeading id="pricing" title="Prices">
-            <p>
-              USD per 1M tokens, read from official pricing pages on{" "}
-              {formatDate(PRICES_CHECKED_DATE)} and stored in{" "}
-              <code>src/lib/catalog.ts</code>.
-            </p>
+            <p>USD per 1M tokens · checked {formatDate(PRICES_CHECKED_DATE)}</p>
           </SectionHeading>
 
           <div className="mt-5 grid gap-3 md:grid-cols-2">
@@ -508,11 +481,7 @@ export default function MethodologyPage() {
         {/* AI intake */}
         <section aria-labelledby="intake">
           <SectionHeading id="intake" title="Plain-English intake">
-            <p>
-              Free text is sent to an OpenAI-compatible endpoint with JSON mode,
-              temperature 0.1 and a 900-token cap. Zod validates the output
-              before anything reaches the engine.
-            </p>
+            <p>Zod validates the model output before anything reaches the engine.</p>
           </SectionHeading>
           <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {INTAKE_POINTS.map((card) => (
@@ -524,20 +493,11 @@ export default function MethodologyPage() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-ink-soft">
-            Keys are read only on the server. Nothing secret ships to the
-            browser.
-          </p>
         </section>
 
         {/* Privacy */}
         <section aria-labelledby="privacy">
-          <SectionHeading id="privacy" title="What is stored">
-            <p>
-              Editing stays in your browser. A request happens only for
-              plain-English intake, share links or email signup.
-            </p>
-          </SectionHeading>
+          <SectionHeading id="privacy" title="What is stored" />
           <div className="mt-5 card-flat p-5 text-sm leading-relaxed text-ink-soft">
             <ul className="list-disc space-y-2 pl-5 marker:text-line-strong">
               <li>
@@ -562,12 +522,7 @@ export default function MethodologyPage() {
 
         {/* Limits */}
         <section aria-labelledby="limits">
-          <SectionHeading id="limits" title="Not modelled">
-            <p>
-              Left out on purpose because they vary per account or cannot be
-              verified from public pricing pages.
-            </p>
-          </SectionHeading>
+          <SectionHeading id="limits" title="Not modelled" />
           <div className="mt-5 card-flat p-5 text-sm leading-relaxed text-ink-soft">
             <ul className="list-disc space-y-1.5 pl-5 marker:text-line-strong">
               <li>Retries, failed requests, moderation calls and evals.</li>
@@ -589,13 +544,10 @@ export default function MethodologyPage() {
               <li>Free tiers.</li>
             </ul>
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6">
             <Link href="/#estimator" className="btn btn-primary">
               Run the estimator
             </Link>
-            <span className="text-sm text-ink-soft">
-              No login. No card.
-            </span>
           </div>
         </section>
       </div>

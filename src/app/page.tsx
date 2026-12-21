@@ -116,42 +116,20 @@ export default function Home() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold">Example</p>
             <span className="text-xs text-ink-soft">
-              {heroExample.name} · {heroExample.lines.length} lines
+              {heroExample.name}
             </span>
           </div>
 
-          <div className="mt-5">
-            <p className="text-xs font-medium text-ink-soft">
-              Estimated saving
-            </p>
-            <p className="mt-1 text-[2.5rem] font-bold leading-none tracking-[-0.03em] text-ink tabular sm:text-[2.9rem]">
+          <div className="mt-6">
+            <p className="text-[2.5rem] font-bold leading-none tracking-[-0.03em] text-ink tabular sm:text-[2.9rem]">
               {formatUSD(heroTotals.monthlySavings)}
               <span className="ml-1 text-base font-medium text-ink-soft">
                 /mo
               </span>
             </p>
-            <p className="mt-2 text-sm text-ink-soft tabular">
-              {formatUSD(heroTotals.annualSavings)}/yr ·{" "}
-              {Math.round(heroTotals.savingsPct)}% less
-            </p>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-4 border-y border-line py-3 text-sm">
-            <div>
-              <p className="text-xs text-ink-soft">Today</p>
-              <p className="mt-0.5 font-semibold tabular">
-                {formatUSD(heroTotals.currentMonthly)}/mo
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-ink-soft">After levers</p>
-              <p className="mt-0.5 font-semibold tabular">
-                {formatUSD(heroTotals.optimizedMonthly)}/mo
-              </p>
-            </div>
-          </div>
-
-          <ul className="mt-4 space-y-3" aria-label="Savings by lever for the example">
+          <ul className="mt-6 space-y-3" aria-label="Savings by lever for the example">
             {LEVER_META.map((lever) => {
               const amount = heroTotals.levers[lever.key];
               const width = Math.max(2, (Math.abs(amount) / heroMaxLever) * 100);
@@ -208,10 +186,7 @@ export default function Home() {
                     >
                       Five levers, in order.
                     </h2>
-                    <p className="mt-2 text-ink-soft">
-                      Each one only touches what the last lever leaves behind.
-                    </p>
-                    <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                       {LEVER_META.map((lever) => (
                         <li key={lever.key} className="card-flat p-4">
                           <span className="text-sm font-semibold text-moss tabular">
@@ -226,16 +201,6 @@ export default function Home() {
                         </li>
                       ))}
                     </ol>
-                    <p className="mt-3 text-sm text-ink-soft">
-                      Cache assumptions, routing shares and prices are in{" "}
-                      <Link
-                        href="/methodology"
-                        className="font-medium text-moss underline underline-offset-2"
-                      >
-                        the methodology
-                      </Link>
-                      .
-                    </p>
                   </section>
                 ),
               },
@@ -245,18 +210,12 @@ export default function Home() {
                 content: (
                   <section aria-labelledby="honest-title">
                     <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-                      <div>
-                        <h2
-                          id="honest-title"
-                          className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
-                        >
-                          Sometimes the answer is don&apos;t switch.
-                        </h2>
-                        <p className="mt-2 text-ink-soft">
-                          Small savings, lean stacks or a quality gap: the report
-                          says so.
-                        </p>
-                      </div>
+                      <h2
+                        id="honest-title"
+                        className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
+                      >
+                        Sometimes the answer is don&apos;t switch.
+                      </h2>
                       <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
                         {HONEST_POINTS.map((item) => (
                           <div key={item.title} className="border-t border-line pt-3">
