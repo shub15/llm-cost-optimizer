@@ -7,7 +7,7 @@ Meterline's LLM Cost Optimizer is a free web app for founders and engineers who 
 
 ## Screenshots
 
-All five were captured from the local production build on 2026-12-19. Replace them with fresh captures from the deployed URL before submitting — the brief does not accept localhost screenshots.
+All five were captured from the local production build on 2026-12-20. Replace them with fresh captures from the deployed URL before submitting — the brief does not accept localhost screenshots.
 
 | | |
 |---|---|

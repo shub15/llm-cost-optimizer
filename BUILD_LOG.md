@@ -10,11 +10,11 @@ Six days, one entry per day. Days 1–6 run from 2026-12-19 to 2026-12-24. Entri
 **Tomorrow:** Deploy to Vercel with `NEXT_PUBLIC_APP_URL` set; create the Supabase tables and Upstash database; add a real `LLM_API_KEY` and test intake against a real provider; send one real lead email through Resend; re-run Lighthouse on the deployed URL; replace the local screenshots and record the demo video; start booking the three customer conversations.
 
 ## Day 2 — 2026-12-20
-**Hours worked:** 0
-**Shipped today:** No work logged yet — this day has not happened at the time of writing. Planned: deployment, real env vars, deployed-URL Lighthouse run, 3+ deployed screenshots, demo video, first customer conversation, and the commits that go with them (expected `chore: deploy to Vercel with production env`, `docs: add deployed screenshots and demo video`).
-**Learned:** To be filled in after the day.
-**Stuck on:** Not started.
-**Tomorrow:** To be planned after Day 2.
+**Hours worked:** 1
+**Shipped today:** Cleaned up the UI after reviewing it: replaced the radial-gradient background and dark glow panels with a flat near-white palette and one deep-green accent, removed decorative shadows and pill shapes, flattened the logo and OG/Twitter cards (solid ink background, no gradient or discs), cut hero, estimator, results, methodology, lead-form, chrome and FAQ copy down to short lines, removed the "How to read this" card and several explanatory paragraphs, and turned the lead form and high-value advice cards into plain bordered cards. Shortened engine reasons, trade-offs, lever blurbs and routing rationales without changing the math. Synced `LANDING_COPY.md` to the rendered hero, CTAs and five-question FAQ. No new tests were needed (existing 68 still pass; `LANDING_COPY.md` format checks updated alongside). Local-only commit; still no deployment, credentials, video or customer conversations.
+**Learned:** The "AI-generated" feel came mostly from decoration and volume, not from the layout: gradients, glow shadows, pills, uppercase eyebrows and a paragraph under every heading. Removing those and keeping one accent made the same information read more like a working tool. Shortening engine strings is safe as long as tests that assert specific substrings ("already efficient", "no published prompt-caching price") and advice `kind` flags stay intact.
+**Stuck on:** Unchanged from Day 1 — no live LLM, Resend, Supabase, Upstash or Vercel credentials in the build environment, so deployment, real email delivery, durable storage and the live-LLM smoke test are still blocked. Screenshots in `docs/screenshots/` were captured before the UI cleanup and still need a fresh capture.
+**Tomorrow:** Deploy to Vercel with `NEXT_PUBLIC_APP_URL`; create Supabase tables and Upstash database; add a real `LLM_API_KEY` and test intake against a real provider; send one real lead email through Resend; recapture deployed screenshots and re-run Lighthouse on the deployed URL; record the demo video; start booking customer conversations.
 
 ## Day 3 — 2026-12-21
 **Hours worked:** 0

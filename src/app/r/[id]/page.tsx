@@ -38,7 +38,7 @@ export async function generateMetadata({
   const { totals, lines } = report.result;
   const lineWord = lines.length === 1 ? "workload" : "workloads";
   const title = `Save ${formatUSD(totals.monthlySavings)}/mo on ${lines.length} LLM ${lineWord}`;
-  const description = `${formatUSD(totals.currentMonthly)}/mo today → ${formatUSD(totals.optimizedMonthly)}/mo after right-sizing the model, caching, batch, routing and Meterline committed capacity. Prices checked ${formatDate(report.result.pricesCheckedDate)}.`;
+  const description = `${formatUSD(totals.currentMonthly)}/mo today → ${formatUSD(totals.optimizedMonthly)}/mo after five levers. Prices checked ${formatDate(report.result.pricesCheckedDate)}.`;
   const socialTitle = `${title} · ${SITE_NAME}`;
 
   return {
@@ -77,18 +77,16 @@ export default async function ReportPage({ params }: ReportPageProps) {
     <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Public report · no contact details attached</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
-            Shared LLM cost report
+          <h1 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
+            LLM cost report
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
-            Created {formatDate(report.createdAt)} · {report.lines.length} workload{" "}
-            {report.lines.length === 1 ? "line" : "lines"} · anyone with this link
-            can view it.
+            Shared {formatDate(report.createdAt)} · {report.lines.length} line
+            {report.lines.length === 1 ? "" : "s"} · public link
           </p>
         </div>
         <Link href="/#estimator" className="btn btn-primary btn-sm">
-          Estimate my own stack
+          Estimate your own stack
         </Link>
       </div>
 
@@ -99,14 +97,14 @@ export default async function ReportPage({ params }: ReportPageProps) {
           <div className="space-y-4">
             <LeadForm mode={leadMode} reportId={report.id} />
             <p className="text-center text-xs text-ink-soft">
-              Want to change the inputs?{" "}
+              Want different inputs?{" "}
               <Link
                 href="/#estimator"
-                className="font-semibold text-moss underline underline-offset-2"
+                className="font-medium text-moss underline underline-offset-2"
               >
                 Run your own estimate
-              </Link>{" "}
-              — it takes about a minute and needs no login.
+              </Link>
+              .
             </p>
           </div>
         }

@@ -246,7 +246,7 @@ export function Estimator() {
     event.preventDefault();
     if (aiLoading) return;
     if (!description.trim()) {
-      setAiError("Describe your workload in a sentence or two first — or use the manual form below.");
+      setAiError("Add a short description first.");
       return;
     }
     setAiLoading(true);
@@ -272,14 +272,12 @@ export function Estimator() {
       } else {
         setAiError(
           data?.message ??
-            "The AI intake could not turn that description into workload lines. Nothing was calculated — use the manual form below.",
+            "Couldn't extract lines. Use the form below.",
         );
         refreshAiStatus();
       }
     } catch {
-      setAiError(
-        "Couldn't reach the AI intake service. Nothing was calculated — use the manual form below.",
-      );
+      setAiError("Couldn't reach the server. Use the form below.");
     } finally {
       setAiLoading(false);
     }
@@ -367,28 +365,18 @@ export function Estimator() {
       aria-labelledby="estimator-title"
       className="scroll-mt-20 space-y-5"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">The estimator</p>
-          <h2
-            id="estimator-title"
-            className="mt-1 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl"
-          >
-            What should this workload cost?
-          </h2>
-          <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
-            Start from an example, describe your stack in plain English, or fill
-            in the lines yourself. Nothing leaves your browser until you ask for
-            a share link or an email.
-          </p>
-        </div>
+      <div>
+        <h2
+          id="estimator-title"
+          className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
+        >
+          Estimate your LLM spend
+        </h2>
       </div>
 
       {/* Examples */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink-soft">
-          Start from an example
-        </span>
+        <span className="text-sm font-medium text-ink-soft">Examples</span>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Example workloads">
           {EXAMPLE_WORKLOADS.map((example) => {
             const active = example.id === exampleId;
@@ -398,10 +386,10 @@ export function Estimator() {
                 type="button"
                 onClick={() => loadExample(example.id)}
                 aria-pressed={active}
-                className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
+                className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "border-ink bg-ink text-paper"
-                    : "border-line-strong bg-card text-ink hover:border-ink"
+                    ? "border-ink bg-ink text-white"
+                    : "border-line bg-card text-ink hover:border-ink"
                 }`}
               >
                 {example.name}
@@ -409,29 +397,20 @@ export function Estimator() {
             );
           })}
         </div>
-        {activeExample && (
-          <span className="text-xs text-ink-soft">
-            {activeExample.blurb} — edit anything.
-          </span>
-        )}
         {restoredDraft && !activeExample && (
-          <span className="chip chip-moss">Draft restored from this browser</span>
+          <span className="chip chip-moss">Draft restored</span>
         )}
       </div>
 
       {/* Step 1 — plain-English intake */}
-      <div className="card p-5 sm:p-7">
+      <div className="card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="max-w-2xl">
-            <p className="eyebrow">Step 1 · Plain English (optional)</p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-[1.65rem]">
-              Describe your LLM stack like you would to a teammate
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-              Mention the models, roughly how many requests you run a month,
-              typical input and output tokens, and anything that repeats or can
-              wait. The AI turns it into workload lines — you check and edit them
-              before any cost is calculated.
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight">
+              Describe your stack
+            </h3>
+            <p className="mt-1 text-sm text-ink-soft">
+              We&apos;ll extract workload lines for you to check.
             </p>
           </div>
           <span
@@ -446,14 +425,14 @@ export function Estimator() {
             }`}
           >
             {aiInfo === null
-              ? "Checking AI intake…"
+              ? "Checking…"
               : aiDisabled
-                ? "AI intake off on this server"
+                ? "AI off"
                 : aiBudgetExhausted
-                  ? "Daily AI budget used up"
+                  ? "Daily AI limit reached"
                   : aiInfo.configured
-                    ? `AI intake ready · ${aiInfo.model}`
-                    : "AI intake off on this server"}
+                    ? `AI ready · ${aiInfo.model}`
+                    : "AI off"}
           </span>
         </div>
 
@@ -464,11 +443,11 @@ export function Estimator() {
           <textarea
             id="ai-description"
             name="description"
-            className="textarea min-h-[132px]"
+            className="textarea"
             maxLength={maxAiChars}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="e.g. We run a support assistant on GPT-6.3 Astra: 180k requests a month, 6k tokens in (45% is the same help-centre instructions) and 500 tokens out. Quality must stay frontier…"
+            placeholder="e.g. We run a support assistant on GPT-6.3 Astra: 180k requests/month, 6k tokens in, 500 out. 45% of input repeats."
             aria-describedby="ai-help"
           />
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-ink-soft">
@@ -477,35 +456,27 @@ export function Estimator() {
                 {description.length.toLocaleString("en-US")} /{" "}
                 {maxAiChars.toLocaleString("en-US")}
               </span>{" "}
-              characters. Sent to the AI model only to extract lines; we do not
-              save your description.
+              · Sent to the AI model to extract lines, not stored.
             </span>
             {aiInfo?.configured && (
               <span className="tabular">
-                Daily AI budget: {formatUSD(aiInfo.spentTodayUsd)} of{" "}
-                {formatUSD(aiInfo.dailyCapUsd)} used
-                {aiInfo.sharedSpendStore ? "" : " (this instance)"}
+                AI budget:{" "}
+                {aiInfo.spentTodayUsd > 0 && aiInfo.spentTodayUsd < 0.01
+                  ? "<$0.01"
+                  : formatUSD(aiInfo.spentTodayUsd)}{" "}
+                / {formatUSD(aiInfo.dailyCapUsd)} today
               </span>
             )}
           </div>
 
           {aiDisabled && (
-            <p className="mt-3 rounded-xl border border-line bg-paper-deep/60 px-3.5 py-3 text-sm leading-relaxed text-ink-soft">
-              <span className="font-semibold text-ink">
-                Plain-English intake is switched off on this deployment
-              </span>{" "}
-              because no LLM key is configured on the server. The manual form
-              below does everything the estimator needs — the cost engine never
-              uses AI.
+            <p className="mt-3 rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink-soft">
+              AI intake is off on this server. Use the form below.
             </p>
           )}
           {aiBudgetExhausted && (
-            <p className="mt-3 rounded-xl border border-amber-line bg-amber-bg px-3.5 py-3 text-sm leading-relaxed text-ink">
-              <span className="font-semibold">
-                Today&apos;s AI budget has been used up.
-              </span>{" "}
-              Plain-English intake pauses until tomorrow (UTC) so a visitor can
-              never run up the LLM bill. The manual form below is unaffected.
+            <p className="mt-3 rounded-lg border border-amber-line bg-amber-bg px-3.5 py-2.5 text-sm text-ink">
+              Daily AI budget used up. Resets at 00:00 UTC.
             </p>
           )}
 
@@ -521,15 +492,15 @@ export function Estimator() {
               }
               aria-busy={aiLoading}
             >
-              {aiLoading ? "Reading your description…" : "Extract workload lines"}
+              {aiLoading ? "Reading…" : "Extract lines"}
             </button>
-            <span className="text-xs text-ink-soft">or try:</span>
+            <span className="text-xs text-ink-soft">Try:</span>
             <div className="flex flex-wrap gap-1.5">
               {AI_SAMPLES.map((sample) => (
                 <button
                   key={sample.label}
                   type="button"
-                  className="rounded-full border border-line-strong bg-white px-2.5 py-1 text-xs font-semibold text-ink transition-colors hover:border-ink"
+                  className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-ink"
                   onClick={() => {
                     setDescription(sample.text);
                     setAiError(null);
@@ -544,14 +515,17 @@ export function Estimator() {
           {aiError && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-[#efc7be] bg-rust-bg px-4 py-3 text-sm leading-relaxed text-ink"
+              className="mt-4 rounded-lg border border-[#ecc7bf] bg-rust-bg px-4 py-3 text-sm text-ink"
             >
               <p>
-                <span className="font-bold">AI intake didn&apos;t work this time. </span>
+                <span className="font-semibold">Extraction failed. </span>
                 {aiError}
               </p>
-              <a href="#workload" className="mt-2 inline-flex font-semibold text-moss underline underline-offset-2">
-                Go to the manual form ↓
+              <a
+                href="#workload"
+                className="mt-1.5 inline-flex font-medium text-moss underline underline-offset-2"
+              >
+                Use the form below
               </a>
             </div>
           )}
@@ -561,22 +535,18 @@ export function Estimator() {
       {/* Review step — nothing is costed until the user applies these lines */}
       {pending && (
         <div
-          className="card-flat border-2 border-moss/40 bg-[#f7fbf5] p-5 sm:p-6"
+          className="card-flat border-moss/40 p-5 sm:p-6"
           role="region"
           aria-labelledby="pending-title"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="eyebrow">Check before calculating</p>
-              <h3 id="pending-title" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
-                Here is what the AI extracted — nothing has been costed yet
+              <h3 id="pending-title" className="text-xl font-semibold tracking-tight">
+                Check these lines
               </h3>
-              <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-ink-soft">
-                Compare each line with what you meant. Anything tagged{" "}
-                <span className="inferred-tag">Inferred</span> was estimated from
-                your wording, not stated by you. Apply the lines to load them
-                into the form, where you can edit every field before trusting
-                the result.
+              <p className="mt-1 text-sm text-ink-soft">
+                Anything tagged <span className="inferred-tag">Inferred</span>{" "}
+                was guessed. Nothing is priced until you apply.
               </p>
             </div>
             <span className="chip chip-lime">
@@ -585,13 +555,13 @@ export function Estimator() {
           </div>
 
           {pending.notes && (
-            <p className="mt-3 rounded-xl border border-line bg-white/70 px-3.5 py-2.5 text-sm leading-relaxed text-ink-soft">
-              <span className="font-semibold text-ink">Parser notes:</span>{" "}
+            <p className="mt-3 rounded-lg border border-line bg-paper px-3.5 py-2.5 text-sm text-ink-soft">
+              <span className="font-medium text-ink">Notes:</span>{" "}
               {pending.notes}
             </p>
           )}
           {pending.warnings.length > 0 && (
-            <ul className="mt-3 space-y-1 rounded-xl border border-amber-line bg-amber-bg px-4 py-3 text-sm leading-relaxed text-ink">
+            <ul className="mt-3 space-y-1 rounded-lg border border-amber-line bg-amber-bg px-4 py-3 text-sm text-ink">
               {pending.warnings.map((warning) => (
                 <li key={warning}>• {warning}</li>
               ))}
@@ -609,7 +579,7 @@ export function Estimator() {
               return (
                 <div
                   key={`${line.modelId}-${index}`}
-                  className="rounded-xl border border-line bg-white p-4"
+                  className="rounded-lg border border-line bg-white p-4"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="font-bold">
@@ -664,7 +634,7 @@ export function Estimator() {
                     </PendingField>
                     <PendingField label="Fields inferred" inferred={false}>
                       {line.inferredFields.length === 0
-                        ? "None — everything was stated"
+                        ? "None"
                         : `${line.inferredFields.length} of 8${shareFieldsInferred ? " (incl. shares)" : ""}`}
                     </PendingField>
                   </dl>
@@ -675,7 +645,7 @@ export function Estimator() {
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <button type="button" className="btn btn-primary" onClick={applyPending}>
-              Looks right — apply {pending.lines.length === 1 ? "this line" : "these lines"}
+              Apply {pending.lines.length === 1 ? "line" : "lines"}
             </button>
             <button
               type="button"
@@ -684,20 +654,15 @@ export function Estimator() {
             >
               Discard
             </button>
-            <span className="text-xs text-ink-soft">
-              Applying replaces the lines currently in the form. You can still
-              edit everything afterwards.
-            </span>
+            {pending.meta && (
+              <span className="text-xs text-ink-soft tabular">
+                Parsed by {pending.meta.model} ·{" "}
+                {pending.meta.costUsd < 0.01
+                  ? `$${pending.meta.costUsd.toFixed(4)}`
+                  : formatUSD(pending.meta.costUsd)}
+              </span>
+            )}
           </div>
-          {pending.meta && (
-            <p className="mt-3 text-xs text-ink-soft tabular">
-              Parsed by {pending.meta.model} · cost{" "}
-              {pending.meta.costUsd < 0.01
-                ? `$${pending.meta.costUsd.toFixed(4)}`
-                : formatUSD(pending.meta.costUsd)}{" "}
-              of the daily AI budget
-            </p>
-          )}
         </div>
       )}
 
@@ -709,15 +674,12 @@ export function Estimator() {
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="eyebrow">Step 2 · Line by line</p>
-            <h2 id="workload-title" className="mt-1 text-2xl font-bold tracking-tight sm:text-[1.65rem]">
+            <h2 id="workload-title" className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
               Your workload
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-soft">
-              One line per group of similar requests. Numbers accept shorthand
-              like <span className="font-mono text-[0.8em]">180k</span> or{" "}
-              <span className="font-mono text-[0.8em]">1.2m</span>. Your draft is
-              saved in this browser only.
+            <p className="mt-1 text-sm text-ink-soft">
+              One line per group of requests. Shorthand like{" "}
+              <span className="font-mono text-[0.85em]">180k</span> works.
             </p>
           </div>
           <span className="chip tabular">
@@ -726,12 +688,9 @@ export function Estimator() {
         </div>
 
         {hasAiLines && (
-          <p className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-line bg-amber-bg px-3.5 py-2.5 text-sm leading-relaxed text-ink">
+          <p className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-line bg-amber-bg px-3.5 py-2.5 text-sm text-ink">
             <span className="chip chip-amber">From AI</span>
-            These lines came from your description. Fields tagged{" "}
-            <span className="inferred-tag">Inferred</span> were estimated — check
-            them against your real usage; the tag clears as soon as you edit the
-            field.
+            Estimated fields are tagged. Edit to confirm.
           </p>
         )}
 
@@ -757,11 +716,11 @@ export function Estimator() {
             onClick={addLine}
             disabled={lines.length >= MAX_LINES}
           >
-            + Add another line
+            + Add line
           </button>
           <span className="text-xs text-ink-soft tabular">
             {workloadLines.length} of {lines.length} line
-            {lines.length === 1 ? "" : "s"} ready to price
+            {lines.length === 1 ? "" : "s"} priced
           </span>
         </div>
       </section>
@@ -771,17 +730,14 @@ export function Estimator() {
         {invalidLines.length > 0 && (
           <div
             role="status"
-            className="rounded-2xl border border-amber-line bg-amber-bg px-4 py-3 text-sm leading-relaxed text-ink"
+            className="rounded-lg border border-amber-line bg-amber-bg px-4 py-3 text-sm text-ink"
           >
-            <span className="font-bold">
+            <span className="font-semibold">
               Line{invalidLines.length === 1 ? "" : "s"}{" "}
               {invalidLines.map((item) => item.index + 1).join(", ")}{" "}
-              {invalidLines.length === 1 ? "is" : "are"} not in the estimate yet:{" "}
+              {invalidLines.length === 1 ? "is" : "are"} not priced:{" "}
             </span>
-            {invalidLines[0].errors[0]} Fix the highlighted field
-            {invalidLines.length === 1 && invalidLines[0].errors.length === 1 ? "" : "s"}{" "}
-            above and {invalidLines.length === 1 ? "it" : "they"} will be priced
-            automatically.
+            {invalidLines[0].errors[0]}
           </div>
         )}
 
@@ -790,11 +746,10 @@ export function Estimator() {
             {/* Share link */}
             <div className="card-flat p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="max-w-2xl">
-                  <p className="text-sm font-bold">Share this estimate</p>
-                  <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">
-                    Creates a public link containing these workload lines and the
-                    math. Your email, company and role are never added to it.
+                <div>
+                  <p className="text-sm font-semibold">Share this estimate</p>
+                  <p className="mt-0.5 text-sm text-ink-soft">
+                    Public link with your lines and results. No contact details.
                   </p>
                 </div>
                 {share.status !== "success" && (
@@ -808,7 +763,7 @@ export function Estimator() {
                     aria-busy={share.status === "loading"}
                   >
                     {share.status === "loading"
-                      ? "Creating link…"
+                      ? "Creating…"
                       : share.status === "error"
                         ? "Try again"
                         : "Create share link"}
@@ -817,7 +772,7 @@ export function Estimator() {
               </div>
 
               {share.status === "error" && (
-                <p role="alert" className="mt-2 text-sm font-semibold text-rust">
+                <p role="alert" className="mt-2 text-sm font-medium text-rust">
                   {share.message}
                 </p>
               )}
@@ -855,15 +810,14 @@ export function Estimator() {
                     </Link>
                   </div>
                   {copyFailed && (
-                    <p className="text-xs font-semibold text-rust">
-                      Copy failed — select the link and copy it manually.
+                    <p className="text-xs font-medium text-rust">
+                      Copy failed — copy the link manually.
                     </p>
                   )}
                   {share.stale ? (
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-xs font-semibold text-amber">
-                        You have changed the workload since this link was made.
-                        Create a new link before sharing so the numbers match.
+                      <p className="text-xs font-medium text-amber">
+                        Out of date. Create a new link.
                       </p>
                       <button
                         type="button"
@@ -877,8 +831,7 @@ export function Estimator() {
                     </div>
                   ) : (
                     <p className="text-xs text-ink-soft">
-                      The link is a snapshot: it only changes when you create a
-                      new one. Anyone with the link can view the report.
+                      Snapshot — changes only when you recreate it.
                     </p>
                   )}
                 </div>
@@ -895,11 +848,7 @@ export function Estimator() {
           </>
         ) : (
           <div className="card-flat p-6 text-center">
-            <p className="text-lg font-bold">Add a valid workload line to see your estimate</p>
-            <p className="mx-auto mt-1 max-w-lg text-sm leading-relaxed text-ink-soft">
-              Fix the highlighted fields above, or load one of the examples at
-              the top of the page.
-            </p>
+            <p className="text-base font-medium">Add a valid line to see your estimate.</p>
           </div>
         )}
       </div>
@@ -918,7 +867,7 @@ function PendingField({
 }) {
   return (
     <div>
-      <dt className="flex flex-wrap items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft">
+      <dt className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-ink-soft">
         {label}
         {inferred && <span className="inferred-tag">Inferred</span>}
       </dt>

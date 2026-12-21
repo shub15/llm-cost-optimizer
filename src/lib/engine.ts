@@ -74,9 +74,9 @@ export const LEVER_META: LeverMeta[] = [
     name: "Right-size the model",
     short: "Model",
     blurb:
-      "Swap each line to the cheapest model whose quality tier for that task clears its requirement. Priced at list price.",
+      "Swap each line to the cheapest model whose quality tier for the task clears its requirement, priced at list.",
     whyThisOrder:
-      "The largest and most certain saving. Caching and batch discounts are then computed only on the model you keep — never on the one you replace.",
+      "The largest and most certain saving. Caching and batch are then computed only on the model you keep.",
   },
   {
     key: "caching",
@@ -84,9 +84,9 @@ export const LEVER_META: LeverMeta[] = [
     name: "Prompt caching",
     short: "Caching",
     blurb:
-      "Put the repeated prefix of each request in the provider's prompt cache. Only the share of input you enter as a repeated prefix is cached; output is never cached.",
+      "Cache the repeated prefix of each request using the provider's cached-input and cache-write prices. Output is never cached.",
     whyThisOrder:
-      "Caching is applied to the model chosen in step 1, using that provider's real cached-input and cache-write prices. If the cheaper model has no cache pricing, this lever pays $0.",
+      "Runs on the model chosen in step 1. If that model has no cache pricing, this lever pays $0.",
   },
   {
     key: "batch",
@@ -94,9 +94,9 @@ export const LEVER_META: LeverMeta[] = [
     name: "Batch / off-peak",
     short: "Batch",
     blurb:
-      "Send the share of requests that can wait up to 24 hours through the provider's 50%-off batch API — or, for DeepSeek, schedule them in off-peak hours.",
+      "Send waitable traffic through the provider's 50%-off batch API, or DeepSeek's off-peak hours.",
     whyThisOrder:
-      "Applied only to the waitable share. Provider rules are respected: batch stacks with caching on OpenAI, Anthropic, Gemini and DeepSeek off-peak; Groq and Mistral do not stack, so batch is used only where it beats the cached sync price.",
+      "Only the waitable share. Stacks with caching on OpenAI, Anthropic, Gemini and DeepSeek; Groq and Mistral do not stack, so batch is used only where it beats the cached price.",
   },
   {
     key: "routing",
@@ -104,9 +104,9 @@ export const LEVER_META: LeverMeta[] = [
     name: "Easy-request routing",
     short: "Routing",
     blurb:
-      "Send a task-specific share of easy requests to the cheapest model that still clears the task's works-floor; difficult requests stay on the primary model.",
+      "Send a task-specific share of easy requests to the cheapest model that still clears the works-floor.",
     whyThisOrder:
-      "Measured against the post-caching, post-batch cost of the primary model, and the routed share is priced with the routed model's own caching and batch rules. Nothing is counted twice.",
+      "Measured against the post-caching, post-batch primary cost. The routed share uses its own caching and batch rules.",
   },
   {
     key: "commitment",
@@ -114,9 +114,9 @@ export const LEVER_META: LeverMeta[] = [
     name: "Meterline committed capacity",
     short: "Committed capacity",
     blurb:
-      "Flat 20% off list price on whatever spend remains, via Meterline committed capacity.",
+      "Flat 20% off whatever spend remains, through Meterline committed capacity.",
     whyThisOrder:
-      "Applied last so it only discounts spend that survived every other lever. Assumption: flat 20% off, no term length, minimum or usage commitment modelled.",
+      "Applied last so it only discounts spend that survived every other lever. No term length or minimum is modelled.",
   },
 ];
 
@@ -447,17 +447,15 @@ function buildTopOptions(
     const delta = cost - chosenCost;
     let tradeoff: string;
     if (isRecommended && isCurrent) {
-      tradeoff =
-        "Your current model is already the cheapest option that clears your requirement.";
+      tradeoff = "Already the cheapest option that clears your requirement.";
     } else if (isRecommended) {
-      tradeoff =
-        "Cheapest option that clears your requirement — recommended.";
+      tradeoff = "Cheapest option that clears your requirement.";
     } else if (tier > chosenTier) {
-      tradeoff = `Higher quality tier: +${formatUSD(delta)}/mo. Pay for it only if your evals justify it.`;
+      tradeoff = `Higher tier: +${formatUSD(delta)}/mo. Worth it only if evals say so.`;
     } else if (isCurrent) {
-      tradeoff = `Your current model: +${formatUSD(delta)}/mo versus the recommendation.`;
+      tradeoff = `Your current model: +${formatUSD(delta)}/mo vs recommended.`;
     } else {
-      tradeoff = `Same tier, +${formatUSD(delta)}/mo — consider only for provider or eval reasons.`;
+      tradeoff = `Same tier: +${formatUSD(delta)}/mo. Consider only for provider or eval reasons.`;
     }
     return {
       modelId: model.id,
@@ -501,11 +499,11 @@ export function computeLine(line: WorkloadLine): LineResult {
 
   let modelReason: string;
   if (changedModel) {
-    modelReason = `${currentModel.name} costs ${formatUSD(currentMonthly)}/mo at list; ${chosenModel.name} is the cheapest ${TIER_LABELS[chosen.tier]} tier model that clears "${requirementLabel}" for ${taskLabel.toLowerCase()} (${formatUSD(afterDowngrade)}/mo at list).`;
+    modelReason = `${currentModel.name} costs ${formatUSD(currentMonthly)}/mo at list; ${chosenModel.name} is the cheapest ${TIER_LABELS[chosen.tier]} tier model that clears "${requirementLabel}" for ${taskLabel.toLowerCase()} (${formatUSD(afterDowngrade)}/mo).`;
   } else if (currentMeets) {
     modelReason = `${currentModel.name} is already the cheapest ${TIER_LABELS[chosen.tier]} tier model that clears "${requirementLabel}" for ${taskLabel.toLowerCase()}.`;
   } else {
-    modelReason = `${currentModel.name} is kept: no eligible replacement is cheaper, but it sits below your stated requirement — see the warning above.`;
+    modelReason = `${currentModel.name} is kept: no eligible replacement is cheaper, and it sits below your quality bar.`;
   }
 
   // Step 2 — prompt caching on the chosen model's repeated prefix.
@@ -518,12 +516,11 @@ export function computeLine(line: WorkloadLine): LineResult {
 
   let cachingReason: string;
   if (!chosenModel.cache) {
-    cachingReason = `${chosenModel.name} has no published prompt-caching price, so no caching saving is counted on this line.`;
+    cachingReason = `${chosenModel.name} has no published prompt-caching price, so caching adds $0.`;
   } else if (prefixShare <= 0) {
-    cachingReason =
-      "No repeated prefix was entered, so caching removes nothing from this line.";
+    cachingReason = "No repeated prefix entered, so caching adds $0.";
   } else {
-    cachingReason = `Caches ${formatShare(prefixShare)} of input on ${chosenModel.name}: cache reads ${formatPricePerM(chosenModel.cache.readPerM)} vs ${formatPricePerM(chosenModel.inputPerM)} list per 1M tokens (90% hit rate, cache misses at ${formatPricePerM(chosenModel.cache.writePerM)}), saving ${formatUSD(cachingSaving)}/mo.`;
+    cachingReason = `Caches ${formatShare(prefixShare)} of input on ${chosenModel.name}: cache reads ${formatPricePerM(chosenModel.cache.readPerM)} vs ${formatPricePerM(chosenModel.inputPerM)} list per 1M (90% hit rate, misses at ${formatPricePerM(chosenModel.cache.writePerM)}), saving ${formatUSD(cachingSaving)}/mo.`;
   }
 
   // Step 3 — batch / off-peak on the waitable share.
@@ -536,14 +533,13 @@ export function computeLine(line: WorkloadLine): LineResult {
 
   let batchReason: string;
   if (!chosenModel.batch) {
-    batchReason = `No batch or off-peak discount is modelled for ${chosenModel.name}, so nothing is counted here.`;
+    batchReason = `No batch or off-peak discount is modelled for ${chosenModel.name}.`;
   } else if (batchableShare <= 0) {
-    batchReason =
-      "None of this line's traffic was marked as able to wait up to 24h, so batch/off-peak adds $0.";
+    batchReason = "No traffic is marked waitable, so batch adds $0.";
   } else if (batchSaving <= 0.005) {
-    batchReason = `${chosenModel.batch.label} does not beat the cached sync path for this token mix, so nothing extra is counted.`;
+    batchReason = `${chosenModel.batch.label} does not beat the cached sync price for this token mix, so nothing is counted.`;
   } else {
-    batchReason = `${formatShare(batchableShare)} of requests go through ${chosenModel.batch.label}, saving ${formatUSD(batchSaving)}/mo on ${chosenModel.name}.`;
+    batchReason = `${formatShare(batchableShare)} of requests use ${chosenModel.batch.label}, saving ${formatUSD(batchSaving)}/mo on ${chosenModel.name}.`;
   }
 
   // Step 4 — route the easy share to the cheapest model that still clears the
@@ -567,21 +563,21 @@ export function computeLine(line: WorkloadLine): LineResult {
   if (routing.share <= 0) {
     routingReason = "No easy-request share is assumed for this task type.";
   } else if (!router || router.model.id === chosenModel.id) {
-    routingReason = `No cheaper model still clears the ${taskLabel.toLowerCase()} works-floor, so routing adds $0.`;
+    routingReason = `No cheaper model clears the ${taskLabel.toLowerCase()} works-floor, so routing adds $0.`;
   } else if (router.cost >= afterBatch - 1e-6) {
-    routingReason = `Routing ${formatShare(routing.share)} of easy requests to ${router.model.name} would not be cheaper after its own caching/batch rules, so routing adds $0.`;
+    routingReason = `Routing ${formatShare(routing.share)} of easy requests to ${router.model.name} is not cheaper after its own caching and batch rules, so routing adds $0.`;
   } else {
     routerModel = router.model;
     routingShare = routing.share;
     afterRouting = (1 - routingShare) * afterBatch + routingShare * router.cost;
     routingSaving = afterBatch - afterRouting;
-    routingReason = `Assume ${formatShare(routingShare)} of requests are "easy" and go to ${routerModel.name} (${TIER_LABELS[modelTierForTask(routerModel, line.taskType)]} tier) at ${formatUSD(routerShareCost(router.cost, routingShare))}/mo, saving ${formatUSD(routingSaving)}/mo. ${routing.rationale}`;
+    routingReason = `${formatShare(routingShare)} of requests are easy and go to ${routerModel.name} (${TIER_LABELS[modelTierForTask(routerModel, line.taskType)]} tier) at ${formatUSD(routerShareCost(router.cost, routingShare))}/mo, saving ${formatUSD(routingSaving)}/mo. ${routing.rationale}`;
   }
 
   // Step 5 — Meterline committed capacity: 20% off the remaining spend.
   const commitmentSaving = afterRouting * COMMITMENT_DISCOUNT;
   const afterCommitment = afterRouting - commitmentSaving;
-  const commitmentReason = `Meterline committed capacity: flat 20% off the remaining ${formatUSD(afterRouting)}/mo = ${formatUSD(commitmentSaving)}/mo (assumption: flat 20%, no term or minimum modelled).`;
+  const commitmentReason = `Flat 20% off the remaining ${formatUSD(afterRouting)}/mo = ${formatUSD(commitmentSaving)}/mo. Assumption, no term or minimum.`;
 
   const levers: LeverTotals = {
     downgrade: currentMonthly - afterDowngrade,
@@ -718,7 +714,7 @@ function buildAdvice(totals: ReportTotals): ReportAdvice {
     return {
       kind: "standard",
       headline: "Add a workload line to see your savings.",
-      body: "Enter at least one workload line with requests and tokens to get an estimate.",
+      body: "Enter requests and tokens to get an estimate.",
       showMeterline: false,
       prominentMeterline: false,
     };
@@ -729,7 +725,7 @@ function buildAdvice(totals: ReportTotals): ReportAdvice {
     return {
       kind: "upgrade-needed",
       headline: "Your current stack sits below the quality bar you set.",
-      body: `The cheapest setup that meets your requirements costs ${formatUSD(optimizedMonthly)}/mo versus ${formatUSD(currentMonthly)}/mo today — ${formatUSD(extra)}/mo more. Either budget for the upgrade or relax the quality requirement to "Good enough is fine" and re-run the estimate.`,
+      body: `Meeting your quality bar costs ${formatUSD(optimizedMonthly)}/mo versus ${formatUSD(currentMonthly)}/mo today — ${formatUSD(extra)}/mo more. Raise the budget or relax the bar to "Good enough is fine" and re-run.`,
       showMeterline: false,
       prominentMeterline: false,
     };
@@ -739,7 +735,7 @@ function buildAdvice(totals: ReportTotals): ReportAdvice {
     return {
       kind: "under-50",
       headline: "Savings are under $50/month — not worth switching today.",
-      body: `Your estimated spend is ${formatUSD(currentMonthly)}/mo and the realistic saving is ${formatUSD(monthlySavings)}/mo (${formatUSD(annualSavings)}/yr). That is small enough that a migration probably is not worth the engineering time. Leave your email and we'll tell you when prices drop for your exact stack.`,
+      body: `Spend is ${formatUSD(currentMonthly)}/mo and realistic savings are ${formatUSD(monthlySavings)}/mo (${formatUSD(annualSavings)}/yr). Probably not worth the migration. Leave your email and we'll flag price drops for your stack.`,
       showMeterline: false,
       prominentMeterline: false,
     };
@@ -752,7 +748,7 @@ function buildAdvice(totals: ReportTotals): ReportAdvice {
     return {
       kind: "already-efficient",
       headline: "Your model choices are already efficient.",
-      body: `Model swaps, caching, batch and routing together save only ${formatUSD(optimizationSavings)}/mo (${optimizationSavingsPct.toFixed(1)}% of ${formatUSD(currentMonthly)}/mo) — you have picked sensible models and levers. The remaining ${formatUSD(commitmentShare)}/mo (${formatUSD(monthlySavings)}/mo total) comes from Meterline's 20% committed-capacity discount on the spend that remains.`,
+      body: `Model, caching, batch and routing save only ${formatUSD(optimizationSavings)}/mo (${optimizationSavingsPct.toFixed(1)}% of ${formatUSD(currentMonthly)}/mo). The other ${formatUSD(commitmentShare)}/mo (${formatUSD(monthlySavings)}/mo total) is Meterline's 20% committed-capacity discount on what remains.`,
       showMeterline: true,
       prominentMeterline: false,
     };
@@ -762,7 +758,7 @@ function buildAdvice(totals: ReportTotals): ReportAdvice {
     return {
       kind: "high-value",
       headline: `You could cut ${formatUSD(monthlySavings)} a month — ${formatUSD(annualSavings)} a year.`,
-      body: `The biggest lever is ${leverName(biggest.key)} (${formatUSD(biggest.amount)}/mo). At this spend level, a 30-minute call with Meterline is worth it: committed capacity alone would take ${formatUSD(commitmentShare)}/mo off the remaining bill.`,
+      body: `Biggest lever: ${leverName(biggest.key)} (${formatUSD(biggest.amount)}/mo). At this spend, committed capacity alone saves ${formatUSD(commitmentShare)}/mo.`,
       showMeterline: true,
       prominentMeterline: true,
     };
@@ -771,7 +767,7 @@ function buildAdvice(totals: ReportTotals): ReportAdvice {
   return {
     kind: "standard",
     headline: `You could save ${formatUSD(monthlySavings)} a month — ${formatUSD(annualSavings)} a year.`,
-    body: `The biggest lever is ${leverName(biggest.key)} (${formatUSD(biggest.amount)}/mo). Committed capacity through Meterline accounts for ${formatUSD(commitmentShare)}/mo of the total, applied last so it only discounts what the other levers leave behind.`,
+    body: `Biggest lever: ${leverName(biggest.key)} (${formatUSD(biggest.amount)}/mo). Meterline committed capacity adds ${formatUSD(commitmentShare)}/mo, applied last.`,
     showMeterline: true,
     prominentMeterline: false,
   };
