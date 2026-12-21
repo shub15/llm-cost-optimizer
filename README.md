@@ -3,7 +3,7 @@
 Meterline's LLM Cost Optimizer is a free web app for founders and engineers who pay for LLM APIs and suspect their bill is higher than it needs to be. A visitor describes a workload in plain English (or enters it line by line), gets an instant, dated, deterministic cost breakdown across 7 providers and 21 models, and sees the top three cheaper options plus a lever-by-lever savings plan that never double-counts. Reports get a public share URL with a dynamic Open Graph card, large workloads are offered a call with Meterline, and small or already-lean ones are told honestly that switching is not worth it.
 
 **Deployed URL:** https://llmcostoptimizer-one.vercel.app/
-**Demo video:** _TODO — record a 60–90 second walkthrough and paste the link here before submitting._
+**Demo video:** https://drive.google.com/file/d/1GsIweTDk7u9zCX_5iansMj47k_bfo3SD/view?usp=sharing
 
 ## Screenshots
 
