@@ -20,7 +20,7 @@ flowchart TB
 
   subgraph Server["Next.js server — Node runtime"]
     INTAKE["/api/intake<br/>rate limit 5 / 10 min per IP hash<br/>budget reserve -> call -> reconcile"]
-    INTAKE --> LLM["OpenAI-compatible<br/>/chat/completions<br/>JSON mode, 900 max tokens, 20 s timeout"]
+    INTAKE --> LLM["OpenAI-compatible<br/>/chat/completions<br/>JSON mode, 1800 max tokens, 20 s timeout"]
     LLM --> VALIDATE["Zod schema + catalog model resolution"]
     VALIDATE --> INTAKE
     REPORTS["/api/reports<br/>rate limit 30 / hour"] --> RECOMPUTE["Zod-validated lines<br/>computeReport() again on the server"]
@@ -77,7 +77,7 @@ Not used on purpose: no client-side state library (one `useSyncExternalStore` st
 
 1. **Describe.** The visitor types into the plain-English box on `/`. The client counts characters against the 2,000-character limit and fetches `GET /api/intake` once for safe status (configured or not, model name, cap, remaining budget — never the key or prompt).
 2. **Guard.** `POST /api/intake` checks, in order: key configured (`503 ai_disabled` before consuming a rate-limit slot), per-IP rate limit (`429` with `Retry-After`), body size (8,000 chars → `413`), description is a string, non-empty, ≤ 2,000 chars. Then it builds the prompt, estimates the worst-case call cost and asks `reserveLlmBudget` to set that amount aside atomically under a store lock. If the reservation would exceed the day's cap it returns `429 daily_cap` without calling the LLM.
-3. **Extract.** The server calls `${LLM_BASE_URL}/chat/completions` with the system prompt, a user prompt containing the full 21-model catalog and the description, `temperature: 0.1`, `max_tokens: 900`, JSON mode (unless disabled), `cache: "no-store"`, and `AbortSignal.timeout(20_000)`. The API key exists only in this server module.
+3. **Extract.** The server calls `${LLM_BASE_URL}/chat/completions` with the system prompt, a user prompt containing the full 21-model catalog and the description, `temperature: 0.1`, `max_tokens: 1800`, JSON mode (unless disabled), and `reasoning_effort: "low"` automatically for Groq GPT-OSS models (unless `LLM_REASONING_EFFORT` overrides it), `cache: "no-store"`, and `AbortSignal.timeout(20_000)`. The API key exists only in this server module.
 4. **Validate.** `parseIntakeResponse` extracts the JSON object (tolerating code fences or prose around it), checks it against `llmIntakeOutputSchema` (1–10 lines, bounded numbers, enum task/quality, 0–1 shares; numeric strings coerced), resolves each `model`/`provider` against the catalog through `resolveModelName` (exact ids, names, curated aliases, then a longest-alias fallback), keeps only known `inferredFields` names, and fills missing shares with `0` plus an explicit warning. Any failure becomes a typed outcome: `invalid_output` (422), `timeout` (504), `llm_error` (502). Spend is reconciled to actual token usage when the response arrives, and the reservation is refunded on transport/HTTP errors. On timeout the reservation stays charged because the provider may still bill it.
 5. **Review before costing.** A successful response does not touch the cost engine. The client shows a pending-review panel listing each extracted line, every field tagged `Inferred` when the model (or a default) supplied it, the model's free-text notes, and any warnings. The user edits or discards; only **Apply** writes the lines into the editable form. If the call failed, the panel shows the typed message and the manual form below already works. Nothing is ever calculated from unvalidated model output.
 6. **Compute.** Applied lines are converted to strict `WorkloadLine` objects (`src/lib/editable.ts` validates numbers, shares, model ids) and passed to `computeReport` in the browser. The draft (as editable strings) is persisted to `localStorage` under `meterline:draft:v1` through a debounced external store, so a reload restores the form — including inferred tags.
@@ -113,24 +113,24 @@ The design assumes the LLM key is the only thing a visitor can spend money on an
 | Control | Value | What it guarantees |
 |---|---|---|
 | Max input | 2,000 characters (checked client- and server-side) | Prompt size is bounded; user prompt is ~4,200 chars ≈ 1,200 tokens including the full catalog. |
-| Max output | `max_tokens: 900` | Output cost per call is bounded; also keeps responses to a few seconds. |
+| Max output | `max_tokens: 1800` | Output cost per call is bounded, while leaving room for hidden reasoning tokens on reasoning models and up to ten compact JSON lines. |
 | Timeout | 20 s (`AbortSignal.timeout`) | A hung provider cannot pin a function or a budget reservation indefinitely. On timeout the error is `504 timeout`, the UI falls back to the manual form, and the reservation remains charged (conservative: the provider may bill it). |
-| Worst-case reservation | `estimateTokens(system) + estimateTokens(user) + 64` input tokens × model price + 900 output tokens × model price, written **before** the call | Concurrent requests cannot race past the cap: each one must reserve its worst case first. Actual usage from the response's `usage` field replaces the reservation; transport/HTTP errors refund it. |
+| Worst-case reservation | `estimateTokens(system) + estimateTokens(user) + 64` input tokens × model price + 1800 output tokens × model price, written **before** the call | Concurrent requests cannot race past the cap: each one must reserve its worst case first. Actual usage from the response's `usage` field replaces the reservation; transport/HTTP errors refund it. |
 | Daily cap | `LLM_DAILY_CAP_USD`, default **$1**, clamped in code to **[$0, $5]** and keyed by UTC day | Even with a leaked endpoint and unlimited IPs, the day's bill on gpt-6-luna is capped at $1 by default and can never exceed $5 regardless of environment configuration. |
-| Per-IP rate limit | 5 intake calls / 10 minutes per salted IP hash (fixed window, Upstash or memory) | One network can make at most 30 calls/hour (~$0.02/hour at gpt-6-luna worst case). |
+| Per-IP rate limit | 5 intake calls / 10 minutes per salted IP hash (fixed window, Upstash or memory) | One network can make at most 30 calls/hour (~$0.03/hour at gpt-6-luna worst case). |
 | Body size limits | intake 8,000 chars; leads 8,000; reports 60,000 | Oversized payloads are rejected with 413 before parsing. |
 | Model spend accounting | catalog prices for known `LLM_MODEL`, conservative fallback **$0.50 in / $2.00 out per 1M** for unknown models | Misconfigured or brand-new model names are charged at a deliberately high rate so the cap errs toward stopping early. |
 | When the cap is hit | `reserveLlmBudget` returns `allowed: false` → `429 { code: "daily_cap" }`; the UI shows "daily AI budget has been used up… manual form unaffected" | Plain-English intake pauses until 00:00 UTC; the estimator, share links, leads and reports keep working because they never call an LLM. |
 
-**Worst-case arithmetic** (reservation = 1,209 system-prompt tokens + 1,206 user-prompt tokens for a 2,000-character description with the full catalog + 64 overhead = **2,479 input tokens**, plus 900 max output tokens):
+**Worst-case arithmetic** (reservation = 1,209 system-prompt tokens + 1,206 user-prompt tokens for a 2,000-character description with the full catalog + 64 overhead = **2,479 input tokens**, plus 1,800 max output tokens):
 
 | `LLM_MODEL` | Cost per worst-case call | Calls to hit $1 | Calls before the $5 hard cap |
 |---|---|---|---|
-| `gpt-6-luna` (default: $0.10 / $0.50 per 1M) | ≈ **$0.00070** | ≈ 1,430 | ≈ 7,160 |
-| Unknown model (fallback $0.50 / $2.00) | ≈ **$0.00304** | ≈ 329 | ≈ 1,645 |
-| `openai:gpt-6.3-astra` ($8 / $40, flagships are not meant for intake) | ≈ **$0.0558** | ≈ 17 | ≈ 89 |
+| `gpt-6-luna` (default: $0.10 / $0.50 per 1M) | ≈ **$0.00115** | ≈ 872 | ≈ 4,356 |
+| Unknown model (fallback $0.50 / $2.00) | ≈ **$0.00484** | ≈ 207 | ≈ 1,034 |
+| `openai:gpt-6.3-astra` ($8 / $40, flagships are not meant for intake) | ≈ **$0.0918** | ≈ 11 | ≈ 55 |
 
-Actual spend is usually lower because the reservation assumes the full 900 output tokens and a full 2,000-character description; the provider's reported usage replaces it after the call.
+Actual spend is usually lower because the reservation assumes the full 1,800 output tokens and a full 2,000-character description; the provider's reported usage replaces it after the call.
 
 Caveat: the in-memory fallback for rate limits and the spend cap is per serverless instance. With Upstash configured, every instance shares the same counter; the reservation is read-then-write under an in-process lock, so under true multi-instance concurrency a small overshoot is possible (bounded by the number of concurrent instances × one worst-case call). Moving the reservation to a single Redis Lua script is the first hardening step for real traffic (see §7).
 

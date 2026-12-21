@@ -1,12 +1,12 @@
 # Tests
 
-**68 automated tests in 6 files**, run with [Vitest](https://vitest.dev). No test needs a network connection, API key, database or browser: the LLM provider is mocked with `vi.stubGlobal("fetch", …)`, and the engine is pure TypeScript.
+**71 automated tests in 6 files**, run with [Vitest](https://vitest.dev). No test needs a network connection, API key, database or browser: the LLM provider is mocked with `vi.stubGlobal("fetch", …)`, and the engine is pure TypeScript.
 
 ## How to run
 
 ```bash
 npm install
-npm test                 # all 68 tests, one pass (vitest run)
+npm test                 # all 71 tests, one pass (vitest run)
 npm run test:watch       # watch mode while developing
 npx vitest run tests/engine.test.ts          # one file
 npx vitest run -t "no double counting"       # by name
@@ -21,7 +21,7 @@ CI (`.github/workflows/ci.yml`) runs `npm run lint`, `npm run typecheck`, `npm t
 |---|---|
 | ≥ 5 tests on the cost engine | **22** in `tests/engine.test.ts` |
 | One test proving levers are not double-counted | 4 in `tests/engine.test.ts` → "no double counting" |
-| ≥ 2 tests on validating LLM output | **10** in `tests/intake-schema.test.ts` + **10** in `tests/intake-run.test.ts` |
+| ≥ 2 tests on validating LLM output | **10** in `tests/intake-schema.test.ts` + **13** in `tests/intake-run.test.ts` |
 | Providers, sizes, prices, tiers, name resolution | **5** in `tests/catalog.test.ts` |
 | Form helpers, examples, inferred tags, drafts | **8** in `tests/editable.test.ts` |
 | Pricing sources, tier matrix, required docs and formats, CI workflow | **13** in `tests/docs.test.ts` |
@@ -94,7 +94,7 @@ CI (`.github/workflows/ci.yml`) runs `npm run lint`, `npm run typecheck`, `npm t
 
 ---
 
-## `tests/intake-run.test.ts` — 10 tests
+## `tests/intake-run.test.ts` — 13 tests
 
 **Covers:** the server-side intake runner in `src/lib/llm-intake.ts` with `fetch` mocked and the budget functions (`reserveLlmBudget`, `adjustLlmSpend`, `getLlmBudgetStatus`) stubbed via `vi.mock`.
 
@@ -106,15 +106,18 @@ CI (`.github/workflows/ci.yml`) runs `npm run lint`, `npm run typecheck`, `npm t
 3. `pauses when the daily budget reservation is refused (daily_cap)`.
 
 ### bounded calls and validation
-4. `sends a tightly bounded request and validates the returned JSON into catalog lines` — URL, `temperature: 0.1`, `max_tokens: 900`, `response_format: json_object`, system + user messages, catalog injected, actual cost reconciled downward.
-5. `rejects an unknown model in the LLM output (invalid_output) and still reconciles spend`.
-6. `returns invalid_output for non-JSON prose from the model`.
-7. `maps an HTTP error to llm_error and refunds the worst-case reservation`.
-8. `maps a timeout to a typed error and keeps the reservation charged`.
+4. `sends a tightly bounded request and validates the returned JSON into catalog lines` — URL, `temperature: 0.1`, `max_tokens: 1800`, `response_format: json_object`, system + user messages, catalog injected, actual cost reconciled downward.
+5. `sets low reasoning effort for Groq GPT-OSS and lets LLM_REASONING_EFFORT override it` - Groq endpoint + `openai/gpt-oss-120b` sends `reasoning_effort: "low"` and `max_tokens: 1800`; explicit env override wins.
+6. `maps Groq json_validate_failed (400) to invalid_output and refunds the reservation` - no raw HTTP 400 shown to the user.
+7. `maps a provider 429 to a clear rate-limit message and refunds the reservation`.
+8. `rejects an unknown model in the LLM output (invalid_output) and still reconciles spend`.
+9. `returns invalid_output for non-JSON prose from the model`.
+10. `maps an HTTP error to llm_error and refunds the worst-case reservation`.
+11. `maps a timeout to a typed error and keeps the reservation charged`.
 
 ### prompt and public status
-9. `embeds every catalog model in the user prompt and caps the description length`.
-10. `never exposes the API key in the public status payload`.
+12. `embeds every catalog model in the user prompt and caps the description length`.
+13. `never exposes the API key in the public status payload`.
 
 ---
 

@@ -4,7 +4,7 @@ Plain-English intake is the only place the product calls an LLM. The model's onl
 
 - **Source of truth:** `src/lib/llm-intake.ts` (`INTAKE_SYSTEM_PROMPT`, `buildIntakeUserPrompt`, `runLlmIntake`) and `src/lib/schema.ts` (`llmIntakeLineSchema`, `llmIntakeOutputSchema`, `parseIntakeResponse`).
 - **Provider:** any OpenAI-compatible `POST {LLM_BASE_URL}/chat/completions`, default `https://api.openai.com/v1`.
-- **Request parameters:** `model` = `LLM_MODEL` (default `gpt-6-luna`), `temperature: 0.1`, `max_tokens: 900`, `response_format: { "type": "json_object" }` unless `LLM_JSON_MODE=false`, 20-second timeout, `cache: "no-store"`.
+- **Request parameters:** `model` = `LLM_MODEL` (default `gpt-6-luna`), `temperature: 0.1`, `max_tokens: 1800`, `response_format: { "type": "json_object" }` unless `LLM_JSON_MODE=false`, `reasoning_effort: "low"` automatically for Groq GPT-OSS models unless `LLM_REASONING_EFFORT` is set, 20-second timeout, `cache: "no-store"`.
 - **Limits:** description trimmed and capped at 2,000 characters; 1–10 lines accepted.
 
 ## 1. System prompt (verbatim)
@@ -107,7 +107,9 @@ Validation steps after the schema passes:
 | Over 2,000 characters | 413 | `input_too_long` | Character count and the manual form |
 | Daily budget reservation refused | 429 | `daily_cap` | "Daily AI budget has been used up… paused until tomorrow (UTC)." |
 | 429 from this IP's rate limit (5 / 10 min) | 429 + `Retry-After` | `rate_limited` | Minutes to wait, or use the manual form |
-| Provider timeout (20 s) | 504 | `timeout` | Timed out, nothing calculated — use the manual form |
+| Provider timeout (20 s) | 504 | `timeout` | Timed out, nothing calculated - use the manual form |
+| Provider 429 | 502 | `llm_error` | Rate-limited right now - wait about a minute or use the manual form |
+| Provider 400 `json_validate_failed` | 422 | `invalid_output` | JSON response was cut off - shorten it or use the manual form |
 | Provider HTTP / network / unreadable JSON | 502 | `llm_error` | Provider error, use the manual form |
 | Empty content, non-JSON, schema or catalog failure | 422 | `invalid_output` | First validation errors, nothing calculated |
 
@@ -120,7 +122,7 @@ Every failure keeps the manual form and the deterministic engine available; inta
 - **Explicit inference contract.** `inferredFields` is what makes the review step honest. Rules 3, 5, 6, 7 and 8 each say when to add a field, and rule 6/7 say to default to `0` (no saving) rather than assume a prefix or a batch share. Rule 6's worked arithmetic ("4k out of 6k = 0.67") converts qualitative phrases like "long system prompt" into a number the user can check.
 - **Strict boundaries on what may be added.** Rules 1, 9 and 10 forbid inventing workloads, providers or capabilities and give the model a clean way out when the text is not about LLM usage.
 - **JSON mode plus a tolerant parser.** `response_format: json_object` keeps output parseable; `extractJsonObject` still tolerates fences or stray prose because not every OpenAI-compatible endpoint honours JSON mode, and `LLM_JSON_MODE=false` exists for those that reject it.
-- **Low temperature and a small output cap.** `temperature: 0.1` makes extraction repeatable; `max_tokens: 900` bounds cost and latency and is enough for ten compact lines.
+- **Low temperature and a bounded output cap.** `temperature: 0.1` makes extraction repeatable; `max_tokens: 1800` bounds cost and latency, leaves room for reasoning tokens on reasoning models, and still fits ten compact lines. Groq GPT-OSS models also get `reasoning_effort: "low"` automatically so hidden reasoning cannot consume the whole budget before JSON is emitted.
 - **Coercion at the edge, strictness inside.** Numeric strings are coerced because models occasionally quote numbers; everything else (enums, bounds, unknown model ids) fails closed.
 
 ## 5. What didn't work (and what changed)
@@ -132,5 +134,6 @@ Every failure keeps the manual form and the deterministic engine available; inta
 - **Assuming shares are always present.** Some responses omitted `repeatedPrefixShare` or returned `null`, which failed validation and threw away a good extraction. Code now defaults missing shares to `0` (the conservative "no saving" value) and marks them inferred, with a warning shown in the review panel.
 - **Percentages instead of shares.** Without explicit wording in the schema and rules, responses sometimes returned `35` for a 35% prefix. Rule 11 and the 0–1 integer-free bound reject that; the review panel shows values as percentages for humans.
 - **Zero-token edge cases.** "Never output 0 for requestsPerMonth or avgInputTokens" is in rule 3 because an early fixture returned `avgInputTokens: 0` for a vague description; the Zod schema's `.positive()` on both rejects it and returns `invalid_output` rather than showing a $0 report.
+- **Assuming `max_tokens` covers only visible JSON.** Groq's `openai/gpt-oss-120b` is a reasoning model, so hidden reasoning tokens share `max_tokens` with the JSON answer. At the default reasoning effort, 400-500 character descriptions could exhaust the old 900-token cap before any JSON was written, and Groq's JSON mode rejected the call with HTTP 400 `json_validate_failed`. The runner now sends `reasoning_effort: "low"` for Groq GPT-OSS (overridable with `LLM_REASONING_EFFORT`), raises the cap to 1,800 tokens, and translates `json_validate_failed` into a clear `invalid_output` message instead of surfacing a raw HTTP 400.
 
 **What was tested and what wasn't.** The prompt path is covered by unit tests against a mocked provider (`tests/intake-run.test.ts`) and a local OpenAI-compatible mock server for the browser flow. No live provider key existed in the build environment, so prompt wording has not been tuned against a real model's responses yet; that is Day 2 work (see `BUILD_LOG.md`).

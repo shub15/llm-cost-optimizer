@@ -20,7 +20,14 @@ import {
   runLlmIntake,
 } from "../src/lib/llm-intake";
 
-const ENV_KEYS = ["LLM_API_KEY", "OPENAI_API_KEY", "LLM_MODEL", "LLM_BASE_URL"] as const;
+const ENV_KEYS = [
+  "LLM_API_KEY",
+  "OPENAI_API_KEY",
+  "LLM_MODEL",
+  "LLM_BASE_URL",
+  "LLM_JSON_MODE",
+  "LLM_REASONING_EFFORT",
+] as const;
 let savedEnv: Record<string, string | undefined> = {};
 
 function chatResponse(content: string, usage?: { prompt_tokens: number; completion_tokens: number }) {
@@ -158,12 +165,14 @@ describe("plain-English intake — bounded calls and validation", () => {
       model: string;
       temperature: number;
       max_tokens: number;
+      reasoning_effort?: string;
       response_format: { type: string };
       messages: Array<{ role: string; content: string }>;
     };
     expect(body.model).toBe("gpt-6-luna");
     expect(body.temperature).toBe(0.1);
-    expect(body.max_tokens).toBe(900);
+    expect(body.max_tokens).toBe(1800);
+    expect(body.reasoning_effort).toBeUndefined();
     expect(body.response_format).toEqual({ type: "json_object" });
     expect(body.messages.map((m) => m.role)).toEqual(["system", "user"]);
     expect(body.messages[1].content).toContain("DESCRIPTION:");
@@ -183,6 +192,77 @@ describe("plain-English intake — bounded calls and validation", () => {
     // Reservation was reconciled down to actual usage (a negative adjustment).
     expect(mocks.adjustLlmSpend).toHaveBeenCalledTimes(1);
     expect(mocks.adjustLlmSpend.mock.calls[0][0]).toBeLessThan(0);
+  });
+
+  it("sets low reasoning effort for Groq GPT-OSS and lets LLM_REASONING_EFFORT override it", async () => {
+    process.env.LLM_BASE_URL = "https://api.groq.com/openai/v1";
+    process.env.LLM_MODEL = "openai/gpt-oss-120b";
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        chatResponse(VALID_LLM_JSON, { prompt_tokens: 2000, completion_tokens: 300 }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const outcome = await runLlmIntake("Support bot on GPT-6.3 Astra, 40k chats a month.");
+
+    expect(outcome.ok).toBe(true);
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(String(init.body)) as {
+      max_tokens: number;
+      reasoning_effort?: string;
+    };
+    expect(body.max_tokens).toBe(1800);
+    expect(body.reasoning_effort).toBe("low");
+
+    process.env.LLM_REASONING_EFFORT = "medium";
+    expect(getLlmConfig().reasoningEffort).toBe("medium");
+  });
+
+  it("maps Groq json_validate_failed (400) to invalid_output and refunds the reservation", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: {
+              message: "Failed to validate JSON.",
+              type: "invalid_request_error",
+              code: "json_validate_failed",
+            },
+          }),
+          { status: 400, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+
+    const outcome = await runLlmIntake("Support bot on GPT-6.3 Astra, 40k chats a month.");
+
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) {
+      expect(outcome.code).toBe("invalid_output");
+      expect(outcome.message).toContain("valid JSON");
+      expect(outcome.message).not.toContain("HTTP 400");
+    }
+    expect(mocks.adjustLlmSpend).toHaveBeenCalledTimes(1);
+    const [delta] = mocks.adjustLlmSpend.mock.calls[0] as [number];
+    expect(delta).toBeLessThan(0);
+  });
+
+  it("maps a provider 429 to a clear rate-limit message and refunds the reservation", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("rate limit reached", { status: 429 })),
+    );
+
+    const outcome = await runLlmIntake("Support bot on GPT-6.3 Astra, 40k chats a month.");
+
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) {
+      expect(outcome.code).toBe("llm_error");
+      expect(outcome.message).toContain("rate-limited");
+    }
+    expect(mocks.adjustLlmSpend).toHaveBeenCalledTimes(1);
   });
 
   it("rejects an unknown model in the LLM output (invalid_output) and still reconciles spend", async () => {

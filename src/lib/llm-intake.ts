@@ -20,7 +20,7 @@ import {
  */
 
 export const INTAKE_MAX_INPUT_CHARS = 2000;
-const INTAKE_MAX_OUTPUT_TOKENS = 900;
+const INTAKE_MAX_OUTPUT_TOKENS = 1800;
 const INTAKE_TIMEOUT_MS = 20_000;
 
 /** Prices used only if the configured LLM model is not in the catalog (conservative). */
@@ -32,17 +32,38 @@ export interface LlmConfig {
   baseUrl: string;
   model: string;
   jsonMode: boolean;
+  reasoningEffort: string | null;
   maxInputChars: number;
   maxOutputTokens: number;
   timeoutMs: number;
 }
 
+/**
+ * Reasoning models such as Groq's GPT-OSS spend output tokens on hidden
+ * reasoning before emitting JSON. At the default effort that can exhaust
+ * max_tokens before any JSON is written, which Groq rejects with HTTP 400
+ * (json_validate_failed). Use low effort automatically for Groq GPT-OSS,
+ * while allowing an explicit override for any provider.
+ */
+function resolveReasoningEffort(baseUrl: string, model: string): string | null {
+  const configured = process.env.LLM_REASONING_EFFORT?.trim();
+  if (configured) return configured;
+  if (/groq\.com/i.test(baseUrl) && /gpt-oss/i.test(model)) return "low";
+  return null;
+}
+
 export function getLlmConfig(): LlmConfig {
+  const baseUrl = (process.env.LLM_BASE_URL || "https://api.openai.com/v1").replace(
+    /\/+$/,
+    "",
+  );
+  const model = process.env.LLM_MODEL || "gpt-6-luna";
   return {
     apiKey: process.env.LLM_API_KEY || process.env.OPENAI_API_KEY || "",
-    baseUrl: (process.env.LLM_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, ""),
-    model: process.env.LLM_MODEL || "gpt-6-luna",
+    baseUrl,
+    model,
     jsonMode: process.env.LLM_JSON_MODE !== "false",
+    reasoningEffort: resolveReasoningEffort(baseUrl, model),
     maxInputChars: INTAKE_MAX_INPUT_CHARS,
     maxOutputTokens: INTAKE_MAX_OUTPUT_TOKENS,
     timeoutMs: INTAKE_TIMEOUT_MS,
@@ -251,6 +272,7 @@ export async function runLlmIntake(descriptionInput: string): Promise<IntakeOutc
       temperature: 0.1,
       max_tokens: config.maxOutputTokens,
     };
+    if (config.reasoningEffort) body.reasoning_effort = config.reasoningEffort;
     if (config.jsonMode) body.response_format = { type: "json_object" };
 
     response = await fetch(`${config.baseUrl}/chat/completions`, {
@@ -286,10 +308,39 @@ export async function runLlmIntake(descriptionInput: string): Promise<IntakeOutc
 
   if (!response.ok) {
     await adjustLlmSpend(-worstCaseUsd);
+    if (response.status === 429) {
+      return {
+        ok: false,
+        code: "llm_error",
+        message:
+          "The AI intake service is rate-limited right now. Wait about a minute and try again, or use the manual form below - the cost engine is unaffected.",
+      };
+    }
+    if (response.status === 400) {
+      let providerCode = "";
+      try {
+        const errorBody = (await response.json()) as {
+          error?: { code?: unknown };
+        };
+        if (typeof errorBody.error?.code === "string") {
+          providerCode = errorBody.error.code;
+        }
+      } catch {
+        // Non-JSON error body; fall through to the generic message.
+      }
+      if (providerCode === "json_validate_failed") {
+        return {
+          ok: false,
+          code: "invalid_output",
+          message:
+            "The AI response was cut off before it finished valid JSON. Try a shorter description or use the manual form below - the cost engine is unaffected.",
+        };
+      }
+    }
     return {
       ok: false,
       code: "llm_error",
-      message: `The AI intake service returned an error (HTTP ${response.status}). Use the manual form below — the cost engine is unaffected.`,
+      message: `The AI intake service returned an error (HTTP ${response.status}). Use the manual form below - the cost engine is unaffected.`,
     };
   }
 
