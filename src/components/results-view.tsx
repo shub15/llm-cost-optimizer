@@ -57,19 +57,13 @@ function LeverChart({ result }: { result: ReportResult }) {
       className="card-flat p-5 sm:p-6"
       aria-labelledby="lever-chart-title"
     >
-      <figcaption className="flex flex-wrap items-end justify-between gap-2">
+      <figcaption>
         <h3
           id="lever-chart-title"
           className="text-lg font-semibold tracking-tight"
         >
           Savings by lever
         </h3>
-        <p className="text-sm text-ink-soft tabular">
-          Total{" "}
-          <span className="font-semibold text-ink">
-            {formatUSD(result.totals.monthlySavings)}/mo
-          </span>
-        </p>
       </figcaption>
 
       <ul className="mt-5 space-y-4">
@@ -113,22 +107,12 @@ function LeverChart({ result }: { result: ReportResult }) {
           );
         })}
       </ul>
-
-      <p className="mt-4 text-xs text-ink-soft">
-        Each lever applies only to what the previous one leaves.{" "}
-        <Link
-          href="/methodology#levers"
-          className="font-medium text-moss underline underline-offset-2"
-        >
-          How the levers stack
-        </Link>
-      </p>
     </figure>
   );
 }
 
 function AdviceBanner({ result }: { result: ReportResult }) {
-  const { advice, totals } = result;
+  const { advice } = result;
 
   if (advice.kind === "high-value") {
     return (
@@ -136,48 +120,12 @@ function AdviceBanner({ result }: { result: ReportResult }) {
         className="rounded-xl border border-moss/40 bg-card p-6 sm:p-8"
         aria-labelledby="advice-headline"
       >
-        <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-center">
-          <div>
-            <h2
-              id="advice-headline"
-              className="text-2xl font-bold leading-tight tracking-tight sm:text-[2rem]"
-            >
-              {advice.headline}
-            </h2>
-            <p className="mt-2 max-w-xl text-ink-soft">{advice.body}</p>
-            <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-              <div>
-                <dt className="text-ink-soft">Monthly saving</dt>
-                <dd className="tabular text-lg font-semibold text-moss">
-                  {formatUSD(totals.monthlySavings)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-ink-soft">Annual saving</dt>
-                <dd className="tabular text-lg font-semibold text-moss">
-                  {formatUSD(totals.annualSavings)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-ink-soft">After levers</dt>
-                <dd className="tabular text-lg font-semibold">
-                  {formatUSD(totals.optimizedMonthly)}/mo
-                </dd>
-              </div>
-            </dl>
-          </div>
-          <div className="flex flex-col gap-2.5">
-            <a href="#lead" className="btn btn-primary w-full">
-              Get my savings plan
-            </a>
-            <Link href="/methodology#levers" className="btn btn-ghost w-full">
-              Methodology
-            </Link>
-            <p className="text-xs text-ink-soft">
-              Includes {formatUSD(totals.levers.commitment)}/mo committed capacity.
-            </p>
-          </div>
-        </div>
+        <h2
+          id="advice-headline"
+          className="text-2xl font-bold leading-tight tracking-tight sm:text-[2rem]"
+        >
+          {advice.headline}
+        </h2>
       </section>
     );
   }
@@ -270,30 +218,17 @@ function AdviceBanner({ result }: { result: ReportResult }) {
 function KpiCards({ result }: { result: ReportResult }) {
   const { totals } = result;
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       <div className="card-flat p-5">
         <p className="text-sm text-ink-soft">Current spend</p>
         <p className="mt-2 text-[1.85rem] font-bold leading-none tracking-tight tabular sm:text-[2.1rem]">
           {formatUSD(totals.currentMonthly)}
         </p>
-        <p className="mt-2 text-sm text-ink-soft">per month, at list</p>
       </div>
       <div className="card-flat p-5">
         <p className="text-sm text-ink-soft">After levers</p>
-        <p className="mt-2 text-[1.85rem] font-bold leading-none tracking-tight tabular sm:text-[2.1rem]">
-          {formatUSD(totals.optimizedMonthly)}
-        </p>
-        <p className="mt-2 text-sm text-ink-soft">per month, all five applied</p>
-      </div>
-      <div className="card-flat p-5">
-        <p className="text-sm text-ink-soft">Annual savings</p>
         <p className="mt-2 text-[1.85rem] font-bold leading-none tracking-tight text-moss tabular sm:text-[2.1rem]">
-          {formatUSD(totals.annualSavings)}
-        </p>
-        <p className="mt-2 text-sm text-ink-soft tabular">
-          {formatUSD(totals.monthlySavings)}/mo ·{" "}
-          {totals.savingsPct >= 0 ? "" : "−"}
-          {Math.abs(totals.savingsPct).toFixed(1)}% of current
+          {formatUSD(totals.optimizedMonthly)}
         </p>
       </div>
     </div>
@@ -309,9 +244,6 @@ function LineCard({
 }) {
   const input = line.input;
   const headingId = `line-${line.id}-title`;
-  const activeLevers = LEVER_META.filter(
-    (lever) => Math.abs(line.levers[lever.key]) > 0.005,
-  );
   const reasonByLever: Record<LeverKey, string> = {
     downgrade: line.modelChange.reason,
     caching: line.reasons.caching,
@@ -342,13 +274,6 @@ function LineCard({
           <div className="flex flex-wrap items-center gap-1.5">
             {!line.currentMeetsRequirement && (
               <span className="chip chip-amber">Below quality bar</span>
-            )}
-            {line.modelChange.changed ? (
-              <span className="chip chip-moss tabular">
-                Model swap · saves {formatUSD(Math.max(0, line.levers.downgrade))}/mo
-              </span>
-            ) : (
-              <span className="chip">Model kept</span>
             )}
             <span className="chip chip-lime tabular">
               Total {formatUSD(line.monthlySavings)}/mo
@@ -431,33 +356,8 @@ function LineCard({
         </div>
       </div>
 
-      <p className="mt-3.5 text-sm leading-relaxed text-ink">
-        <span className="font-semibold">Why: </span>
-        {line.modelChange.reason}
-      </p>
-
-      <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Levers used on this line">
-        {activeLevers.length === 0 ? (
-          <span className="chip">No lever moves the needle here</span>
-        ) : (
-          activeLevers.map((lever) => (
-            <span key={lever.key} className="chip tabular">
-              <span className="text-ink-soft">{lever.step}.</span> {lever.short}{" "}
-              <SignedAmount
-                value={line.levers[lever.key]}
-                className="font-semibold"
-              />
-              /mo
-            </span>
-          ))
-        )}
-      </div>
-
       <div className="mt-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-sm font-semibold">Top 3 options</p>
-          <p className="text-xs text-ink-soft">with caching + batch</p>
-        </div>
+        <p className="text-sm font-semibold">Top 3 options</p>
         <div className="mt-2 overflow-x-auto rounded-lg border border-line">
           <table className="w-full min-w-[600px] border-collapse text-left text-sm">
             <caption className="sr-only">
@@ -641,7 +541,7 @@ export function ResultsView({
   footer,
 }: ResultsViewProps) {
   const lines = result.lines;
-  const { totals, advice } = result;
+  const { advice } = result;
 
   const overview = (
     <div className="space-y-5">
@@ -660,11 +560,11 @@ export function ResultsView({
                 id="meterline-cta-title"
                 className="text-2xl font-bold leading-tight tracking-tight sm:text-[1.8rem]"
               >
-                {formatUSD(totals.monthlySavings)}/mo is worth a 30-minute call.
+                Meterline committed capacity
               </h3>
               <p className="mt-2 max-w-xl text-sm text-ink-soft">
-                Includes {formatUSD(totals.levers.commitment)}/mo from Meterline
-                committed capacity. We&apos;ll confirm the real number.
+                Flat 20% off remaining spend. We&apos;ll confirm the real
+                number.
               </p>
             </div>
             <div className="flex flex-col gap-2.5">
@@ -675,7 +575,7 @@ export function ResultsView({
                 href="/methodology#commitment"
                 className="btn btn-ghost w-full"
               >
-                How committed capacity works
+                How it works
               </Link>
             </div>
           </div>
@@ -688,22 +588,9 @@ export function ResultsView({
 
   const lineByLine = (
     <section aria-labelledby="lines-title" className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 id="lines-title" className="text-lg font-semibold tracking-tight">
-            Line-by-line
-          </h2>
-          {totals.levers.commitment > 0 && (
-            <p className="mt-0.5 text-sm text-ink-soft tabular">
-              Includes{" "}
-              <span className="font-medium text-ink">
-                {formatUSD(totals.levers.commitment)}/mo
-              </span>{" "}
-              committed capacity
-            </p>
-          )}
-        </div>
-      </div>
+      <h2 id="lines-title" className="text-lg font-semibold tracking-tight">
+        Line-by-line
+      </h2>
       {lines.map((line, index) => (
         <LineCard key={line.id} line={line} index={index} />
       ))}
@@ -714,8 +601,7 @@ export function ResultsView({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-soft">
-          {variant === "public" ? "Shared report" : "Your estimate"} · Prices
-          checked {formatDate(result.pricesCheckedDate)}
+          Prices checked {formatDate(result.pricesCheckedDate)}
         </p>
         {topActions}
       </div>

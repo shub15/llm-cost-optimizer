@@ -7,9 +7,6 @@ export default function NotFound() {
       <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
         Report not found.
       </h1>
-      <p className="mt-3 max-w-md text-ink-soft">
-        This link doesn&apos;t exist. You can run your own estimate instead.
-      </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/#estimator" className="btn btn-primary">
           Estimate my spend

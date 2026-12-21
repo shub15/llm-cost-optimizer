@@ -117,10 +117,6 @@ export function LineEditor({
         : "no cache pricing"}
       {" · "}
       {currentModel.batch ? currentModel.batch.label : "no batch discount"}
-      {" · "}
-      {TIER_LABELS[currentModel.tiers[line.taskType]]} tier for{" "}
-      {taskLabel.toLowerCase()}
-      {currentModel.tierUsesJudgment ? " (judgment)" : ""}.
     </>
   ) : (
     "Pick a model."
@@ -364,7 +360,6 @@ export function LineEditor({
             label="Repeated prefix"
             inferred={inferred.has("repeatedPrefixShare")}
             error={fieldErrors.prefixPct}
-            hint="Share of input that repeats on every request."
             className="sm:col-span-2 lg:col-span-3"
           >
             <div className="flex items-center gap-3">
@@ -395,7 +390,6 @@ export function LineEditor({
             label="Can wait 24h"
             inferred={inferred.has("batchableShare")}
             error={fieldErrors.batchPct}
-            hint="Share of requests that can run in a batch or off-peak."
             className="sm:col-span-2 lg:col-span-3"
           >
             <div className="flex items-center gap-3">
