@@ -42,7 +42,7 @@ Other scripts:
 ```bash
 npm run lint         # ESLint 10 + eslint-config-next
 npm run typecheck    # tsc --noEmit
-npm test             # Vitest, 6 files / 68 tests
+npm test             # Vitest, 6 files / 71 tests
 npm run build        # production build
 npm run start        # serve the production build
 ```
@@ -58,7 +58,8 @@ Every variable is optional in local development. Copy `.env.example` to `.env.lo
 | `LLM_BASE_URL` | Plain-English intake | Default `https://api.openai.com/v1`. |
 | `LLM_MODEL` | Plain-English intake | Default `gpt-6-luna`. Use a catalog model id/name so spend is accounted at its real price; unknown models are charged at the conservative fallback of $0.50 in / $2.00 out per 1M. |
 | `LLM_JSON_MODE` | Plain-English intake | Default `true` (`response_format: { type: "json_object" }`). Set `false` only for providers that reject it. |
-| `LLM_DAILY_CAP_USD` | LLM spend cap | Default `1`. Hard-clamped to `[0, 5]` in code — an env value of `100` still gives a $5/day ceiling. |
+| `LLM_REASONING_EFFORT` | Plain-English intake (optional) | Optional `low`, `medium` or `high` for reasoning models. When unset, Groq GPT-OSS models automatically use `low` so reasoning tokens cannot exhaust `max_tokens` before JSON is emitted. |
+| `LLM_DAILY_CAP_USD` | LLM spend cap | Default `1`. Hard-clamped to `[0, 5]` in code - an env value of `100` still gives a $5/day ceiling. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Durable reports + leads in production | Server-side only. Without them, production falls back to per-instance memory, so a share link can 404 after a cold start. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits + shared daily LLM spend across instances | Without them both use process memory (plus `.data/llm-spend.json` in dev). |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Transactional email | Without them leads are still stored and the UI says no email was sent. `EMAIL_FROM` defaults to `Meterline <onboarding@resend.dev>`. |
