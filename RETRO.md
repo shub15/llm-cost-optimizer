@@ -1,6 +1,6 @@
 # Retrospective
 
-Five questions, answered honestly. The build happened in one AI-assisted session on 2026-12-19; where something was not done (deployment under real credentials, live-LLM testing, real customer conversations) the answer says so rather than dressing it up.
+Five questions, answered honestly. The build ran from 2026-12-15 to 2026-12-21 across 14 commits on seven calendar days, with an AI coding agent as the main author and a human checking the output. Deployment to Vercel, a live LLM smoke test and Lighthouse on the deployed URL were completed on 2026-12-21; the demo video and the three real customer conversations were still outstanding when this was written, and nothing in this file pretends otherwise.
 
 ## 1. The hardest bug you hit, and how you found it: what you suspected, what you tried, what worked.
 
@@ -36,7 +36,7 @@ What still does not work well: if the model ignores rule 2 and returns an unknow
 
 ## 4. How you used AI coding tools: which ones, for what, what you didn't trust them with, and one time they were wrong and you caught it.
 
-I used one AI coding agent — OpenCode running DeepSeek V4.1 Flash — as the primary author of the application code, working from the assignment brief in a single session. I used it for scaffolding, the catalog and engine implementation, the Zod schemas, the React components, the API routes, the tests, the first drafts of the documentation, and running lint, type-check, build and local smoke tests. I kept the product decisions: the lever order, the conservative non-stacking rules, the honest-messaging thresholds, the fallback behaviour, which tier placements are judgment, and the rule that customer conversations and deployed evidence must never be invented.
+I used one AI coding agent — OpenCode running DeepSeek V4.1 Flash — as the primary author of the application code, working from the assignment brief across sessions from 2026-12-15 to 2026-12-21. I used it for scaffolding, the catalog and engine implementation, the Zod schemas, the React components, the API routes, the tests, the first drafts of the documentation, and running lint, type-check, build and local smoke tests. I kept the product decisions: the lever order, the conservative non-stacking rules, the honest-messaging thresholds, the fallback behaviour, which tier placements are judgment, and the rule that customer conversations and deployed evidence must never be invented. One other AI tool appears in the history: GitHub Copilot's cloud agent opened PR #1 to fix the one-line root-layout props type that failed the first CI run (`Initial plan`, `Fix undefined root layout props type`); I reviewed and merged it once checks were green, and it changed no behaviour.
 
 What I did not trust it with: live credentials, real-time pricing verification against provider pages, real customer conversations, and any claim that something was "done" without a command output or rendered page to back it up. The pricing document and catalog are cross-checked by a test, but the prices themselves still need a human to reopen each provider page before submission.
 
@@ -44,10 +44,10 @@ One time it was clearly wrong: its first version of the report page's metadata s
 
 ## 5. Self-rating from 1 to 10 on discipline, code quality, design sense, problem-solving, and product thinking, with one sentence of reasoning each.
 
-The build is functional and tested, but it is a one-session sprint rather than a six-day body of work, so the ratings below separate what the code demonstrates from what the process still has to prove.
+The build is functional, tested and deployed, with commits spread across seven calendar days and green CI on the latest main commit; the ratings below separate what the code and history demonstrate from what is still unverified.
 
-- **Discipline: 4/10.** The MVP, tests, CI workflow and build log were all completed, but every commit so far falls on 2026-12-19, so the multi-day rhythm the brief rewards and the scheduled deployment, video and interview work are still to be demonstrated.
+- **Discipline: 7/10.** Commits land on seven distinct days (2026-12-15 to 2026-12-21) with a dated build log, green CI and a live deployment, but most of the code and documentation was written in a few long sessions, the docs were left describing an undeployed app until the last day, and the demo video and customer conversations are still outstanding.
 - **Code quality: 8/10.** The engine is pure, typed and independent of I/O, the trust boundaries are validated with Zod, and 71 tests (including documentation invariants that keep the pricing table and catalog in sync) plus clean lint and type-check pass; it loses points for two large UI files (`estimator.tsx`, `results-view.tsx`) and no browser-level integration tests.
-- **Design sense: 8/10.** The paper, ink, moss and lime palette, the tabular figures, the lever chart and the review panel give the results page a distinctive, screenshot-worthy hierarchy with 100 accessibility in local mobile Lighthouse runs; it is docked because it has not been reviewed on real devices or with real users yet.
+- **Design sense: 8/10.** The flat near-white palette, single deep-green accent, tabular figures, lever chart and review panel give the results page a distinctive, screenshot-worthy hierarchy with 100 accessibility and 89–98 performance in mobile Lighthouse runs on the deployed URL; it is docked because it has not been reviewed on real devices or with real users yet.
 - **Problem-solving: 8/10.** Making lever amounts sum exactly to current minus optimised, refusing to stack undocumented discounts, recomputing reports on the server and giving every AI failure a typed fallback were the right calls; the daily-cap reservation is not yet atomic across serverless instances.
 - **Product thinking: 7/10.** The "not worth switching" and "already efficient" states, the public report that strips contact details and carries the savings figure on its card, and the dated, sourced prices show how trust is earned; the GTM funnel and unit economics are reasoned assumptions that no real customer has validated yet.

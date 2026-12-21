@@ -2,23 +2,23 @@
 
 Meterline's LLM Cost Optimizer is a free web app for founders and engineers who pay for LLM APIs and suspect their bill is higher than it needs to be. A visitor describes a workload in plain English (or enters it line by line), gets an instant, dated, deterministic cost breakdown across 7 providers and 21 models, and sees the top three cheaper options plus a lever-by-lever savings plan that never double-counts. Reports get a public share URL with a dynamic Open Graph card, large workloads are offered a call with Meterline, and small or already-lean ones are told honestly that switching is not worth it.
 
-**Deployed URL:** _TODO — paste the live Vercel URL here after deploying (see [Deploy](#deploy))._
-**Demo video:** _TODO — paste the 60–90 second walkthrough link here after recording._
+**Deployed URL:** https://llmcostoptimizer-one.vercel.app/
+**Demo video:** _TODO — record a 60–90 second walkthrough and paste the link here before submitting._
 
 ## Screenshots
 
-All five were captured from the local production build on 2026-12-20. Replace them with fresh captures from the deployed URL before submitting — the brief does not accept localhost screenshots.
+Captured from the deployed URL on 2026-12-21 with plain-English intake running against the live Groq endpoint (`openai/gpt-oss-120b`).
 
 | | |
 |---|---|
-| ![AI intake review: extracted lines, Inferred tags and warnings before anything is costed](docs/screenshots/ai-intake-review-1.jpg) | ![AI intake review: inferred fields listed per line](docs/screenshots/ai-intake-review-2.jpg) |
-| AI intake → review before anything is costed | Every inferred field is tagged and editable |
-| ![Results view: headline savings, KPI cards and the five-lever chart](docs/screenshots/results-view.jpg) | ![Lead capture form after a successful signup](docs/screenshots/lead-capture.jpg) |
-| Results view: headline, KPIs and lever chart | Lead capture with honest email status |
-| ![Public shared report page with savings and top three options](docs/screenshots/public-share-report.jpg) | |
-| Public `/r/<id>` report — no email, company or role | |
-
-> **AI intake in the screenshots:** the extraction shown was produced by a local OpenAI-compatible mock server through the real `/api/intake` code path (schema validation, budget reservation and reconciliation included), because no live LLM key was available in the build environment. No production key was used.
+| ![Homepage hero and example report](docs/screenshots/home.jpg) | ![Plain-English intake with extracted review panel](docs/screenshots/ai-intake-review-1.jpg) |
+| Homepage hero and example report | Plain-English intake → review before anything is costed |
+| ![Review panel with Inferred tags on guessed fields](docs/screenshots/ai-intake-review-2.jpg) | ![Results overview: headline savings and KPI cards](docs/screenshots/results-view.jpg) |
+| Every inferred field is tagged and editable | Results: headline savings and KPI cards |
+| ![Savings by lever chart](docs/screenshots/results-levers.jpg) | ![Lead capture form](docs/screenshots/lead-capture.jpg) |
+| All five levers in fixed order | Lead capture form after the results |
+| ![Public share report overview](docs/screenshots/public-share-report.jpg) | ![Public share report line-by-line with top three options](docs/screenshots/public-share-line.jpg) |
+| Public `/r/<id>` report — no email, company or role | Line-by-line: current → recommended, with top three options |
 
 ## Quick start
 

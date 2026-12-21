@@ -152,4 +152,4 @@ If usage flattened into sustained traffic rather than bursts, the same repo can 
 - LLM input/output cost is estimated from list prices of `LLM_MODEL`; provider-side caching or batch on the intake call itself is not modelled.
 - The cost engine models list prices, the documented cache-batch stacking rules, standard context windows and one flat 20% Meterline discount. It does not model retries, failed calls, evals, long-context surcharges, Gemini cache-storage fees, taxes or negotiated discounts (stated on every report and on `/methodology`).
 - No authentication or revocation for share links; security relies on 72-bit unguessable ids.
-- No automated end-to-end browser tests; coverage is unit tests over the engine, schema, catalog, intake runner and documentation invariants, plus a manual local smoke test of every route.
+- No automated end-to-end browser tests; coverage is unit tests over the engine, schema, catalog, intake runner and documentation invariants, plus a manual smoke test of every route against the local production build and the deployed URL.
