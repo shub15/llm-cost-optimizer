@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Tabs } from "@/components/tabs";
 import {
   CACHE_HIT_SHARE,
   LEVER_META,
@@ -320,49 +321,57 @@ function LineCard({
   };
 
   return (
-    <article className="card-flat p-5 sm:p-6" aria-labelledby={headingId}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-ink-soft">
-            Line {index + 1}
-            {line.label ? ` · ${line.label}` : ""}
+    <article className="card-flat" aria-labelledby={headingId}>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none flex-wrap items-start justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-ink-soft">
+              Line {index + 1}
+              {line.label ? ` · ${line.label}` : ""}
+            </p>
+            <span
+              id={headingId}
+              className="mt-1 block text-lg font-semibold tracking-tight sm:text-xl"
+            >
+              {TASK_LABELS[input.taskType]}{" "}
+              <span className="font-normal text-ink-soft">
+                · {QUALITY_LABELS[input.qualityRequirement]}
+              </span>
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {!line.currentMeetsRequirement && (
+              <span className="chip chip-amber">Below quality bar</span>
+            )}
+            {line.modelChange.changed ? (
+              <span className="chip chip-moss tabular">
+                Model swap · saves {formatUSD(Math.max(0, line.levers.downgrade))}/mo
+              </span>
+            ) : (
+              <span className="chip">Model kept</span>
+            )}
+            <span className="chip chip-lime tabular">
+              Total {formatUSD(line.monthlySavings)}/mo
+            </span>
+            <span className="text-xs font-medium text-ink-soft group-open:hidden">
+              Details +
+            </span>
+            <span className="hidden text-xs font-medium text-ink-soft group-open:inline">
+              Hide −
+            </span>
+          </div>
+        </summary>
+
+        <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5 sm:pb-6">
+          <p className="text-sm text-ink-soft tabular">
+            {formatNumber(input.requestsPerMonth)} req/mo ·{" "}
+            {formatNumber(input.avgInputTokens)} in /{" "}
+            {formatNumber(input.avgOutputTokens)} out ·{" "}
+            {formatShare(input.repeatedPrefixShare)} repeated prefix ·{" "}
+            {formatShare(input.batchableShare)} can wait
           </p>
-          <h3
-            id={headingId}
-            className="mt-1 text-lg font-semibold tracking-tight sm:text-xl"
-          >
-            {TASK_LABELS[input.taskType]}{" "}
-            <span className="font-normal text-ink-soft">
-              · {QUALITY_LABELS[input.qualityRequirement]}
-            </span>
-          </h3>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {!line.currentMeetsRequirement && (
-            <span className="chip chip-amber">Below quality bar</span>
-          )}
-          {line.modelChange.changed ? (
-            <span className="chip chip-moss tabular">
-              Model swap · saves {formatUSD(Math.max(0, line.levers.downgrade))}/mo
-            </span>
-          ) : (
-            <span className="chip">Model kept</span>
-          )}
-          <span className="chip chip-lime tabular">
-            Total {formatUSD(line.monthlySavings)}/mo
-          </span>
-        </div>
-      </header>
 
-      <p className="mt-2 text-sm text-ink-soft tabular">
-        {formatNumber(input.requestsPerMonth)} req/mo ·{" "}
-        {formatNumber(input.avgInputTokens)} in /{" "}
-        {formatNumber(input.avgOutputTokens)} out ·{" "}
-        {formatShare(input.repeatedPrefixShare)} repeated prefix ·{" "}
-        {formatShare(input.batchableShare)} can wait
-      </p>
-
-      <div className="mt-4 grid items-stretch gap-3 md:grid-cols-[1fr_auto_1fr]">
+          <div className="mt-4 grid items-stretch gap-3 md:grid-cols-[1fr_auto_1fr]">
         <div className="rounded-lg border border-line bg-paper p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft">
@@ -511,13 +520,13 @@ function LineCard({
         </div>
       </div>
 
-      <details className="group mt-4 rounded-lg border border-line bg-paper/60">
+      <details className="group/lever mt-4 rounded-lg border border-line bg-paper/60">
         <summary className="flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-semibold marker:content-none [&::-webkit-details-marker]:hidden">
           <span>Lever-by-lever math</span>
-          <span className="text-xs font-normal text-ink-soft group-open:hidden">
+          <span className="text-xs font-normal text-ink-soft group-open/lever:hidden">
             Show
           </span>
-          <span className="hidden text-xs font-normal text-ink-soft group-open:inline">
+          <span className="hidden text-xs font-normal text-ink-soft group-open/lever:inline">
             Hide
           </span>
         </summary>
@@ -536,12 +545,14 @@ function LineCard({
                   className="font-semibold"
                 />
               </div>
-              <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                {reasonByLever[lever.key]}
-              </p>
-            </li>
-          ))}
-        </ol>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                  {reasonByLever[lever.key]}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </details>
+        </div>
       </details>
     </article>
   );
@@ -632,41 +643,11 @@ export function ResultsView({
   const lines = result.lines;
   const { totals, advice } = result;
 
-  return (
+  const overview = (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft">
-          {variant === "public" ? "Shared report" : "Your estimate"} · Prices
-          checked {formatDate(result.pricesCheckedDate)}
-        </p>
-        {topActions}
-      </div>
-
       <AdviceBanner result={result} />
       <KpiCards result={result} />
       <LeverChart result={result} />
-
-      <section aria-labelledby="lines-title" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 id="lines-title" className="text-xl font-semibold tracking-tight">
-            Line-by-line
-          </h2>
-          {totals.levers.commitment > 0 && (
-            <p className="text-sm text-ink-soft tabular">
-              Includes{" "}
-              <span className="font-medium text-ink">
-                {formatUSD(totals.levers.commitment)}/mo
-              </span>{" "}
-              committed capacity
-            </p>
-          )}
-        </div>
-        {lines.map((line, index) => (
-          <LineCard key={line.id} line={line} index={index} />
-        ))}
-      </section>
-
-      <Assumptions result={result} />
 
       {advice.prominentMeterline && (
         <aside
@@ -702,6 +683,61 @@ export function ResultsView({
       )}
 
       {footer}
+    </div>
+  );
+
+  const lineByLine = (
+    <section aria-labelledby="lines-title" className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="lines-title" className="text-lg font-semibold tracking-tight">
+            Line-by-line
+          </h2>
+          {totals.levers.commitment > 0 && (
+            <p className="mt-0.5 text-sm text-ink-soft tabular">
+              Includes{" "}
+              <span className="font-medium text-ink">
+                {formatUSD(totals.levers.commitment)}/mo
+              </span>{" "}
+              committed capacity
+            </p>
+          )}
+        </div>
+      </div>
+      {lines.map((line, index) => (
+        <LineCard key={line.id} line={line} index={index} />
+      ))}
+    </section>
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-soft">
+          {variant === "public" ? "Shared report" : "Your estimate"} · Prices
+          checked {formatDate(result.pricesCheckedDate)}
+        </p>
+        {topActions}
+      </div>
+
+      <Tabs
+        ariaLabel={variant === "public" ? "Report sections" : "Estimate sections"}
+        defaultValue="overview"
+        items={[
+          { id: "overview", label: "Overview", content: overview },
+          {
+            id: "lines",
+            label: "Line by line",
+            badge: lines.length,
+            content: lineByLine,
+          },
+          {
+            id: "assumptions",
+            label: "Assumptions",
+            content: <Assumptions result={result} />,
+          },
+        ]}
+      />
     </div>
   );
 }
