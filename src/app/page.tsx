@@ -6,14 +6,6 @@ import { LEVER_META, computeReport, type LeverKey } from "@/lib/engine";
 import { EXAMPLE_WORKLOADS } from "@/lib/examples";
 import { formatDate, formatUSD } from "@/lib/format";
 
-const LEVER_BAR_COLORS: Record<LeverKey, string> = {
-  downgrade: "#145c43",
-  caching: "#1f8a5b",
-  batch: "#3f9e73",
-  routing: "#74b999",
-  commitment: "#101413",
-};
-
 const LEVER_SUMMARIES: Record<LeverKey, string> = {
   downgrade: "Cheapest model that clears your quality bar.",
   caching: "Cache the repeated prefix on the model you keep.",
@@ -82,19 +74,17 @@ export default function Home() {
   return (
     <main id="main">
       {/* Hero */}
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-10 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-12 lg:pb-16">
+      <section className="mx-auto grid max-w-6xl gap-12 px-4 pb-12 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:pb-20">
         <div>
-          <p className="text-sm font-semibold text-moss">
-            Free LLM cost estimator
-          </p>
-          <h1 className="mt-3 text-[2.5rem] font-bold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[3.5rem]">
+          <p className="t-eyebrow text-accent">Free LLM cost estimator</p>
+          <h1 className="mt-4 t-display text-ink">
             See what your LLM stack should cost.
           </h1>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">
-            Paste your workload. Get cost, cheaper models, and five savings
-            levers in order.
+          <p className="mt-6 max-w-md t-lead">
+            Paste your workload. Get monthly cost, cheaper eligible models, and
+            five savings levers applied in fixed order.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href="#estimator" className="btn btn-primary">
               Estimate my spend
             </a>
@@ -102,61 +92,75 @@ export default function Home() {
               Methodology
             </Link>
           </div>
-          <p className="mt-6 text-sm text-ink-soft">
-            {PROVIDERS.length} providers · {MODELS.length} models · Prices
+          <p className="mt-8 t-meta tabular">
+            {PROVIDERS.length} providers · {MODELS.length} models · List prices
             checked {formatDate(PRICES_CHECKED_DATE)}
           </p>
         </div>
 
         {/* Example report preview */}
         <aside
-          className="card p-5 sm:p-6"
+          className="surface p-6 sm:p-7"
           aria-label="Example estimate for the Support RAG SaaS workload"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-semibold">Example</p>
-            <span className="text-xs text-ink-soft">
-              {heroExample.name}
-            </span>
+            <p className="t-eyebrow">Example report</p>
+            <span className="t-meta">{heroExample.name}</span>
           </div>
 
           <div className="mt-6">
-            <p className="text-[2.5rem] font-bold leading-none tracking-[-0.03em] text-ink tabular sm:text-[2.9rem]">
+            <p className="t-meta">Monthly savings</p>
+            <p className="mt-2 t-metric text-accent">
               {formatUSD(heroTotals.monthlySavings)}
               <span className="ml-1 text-base font-medium text-ink-soft">
                 /mo
               </span>
             </p>
+            <p className="mt-2 t-meta tabular">
+              {formatUSD(heroTotals.currentMonthly)} today →{" "}
+              {formatUSD(heroTotals.optimizedMonthly)} after levers
+            </p>
           </div>
 
-          <ul className="mt-6 space-y-3" aria-label="Savings by lever for the example">
+          <ul
+            className="mt-6 space-y-4 border-t border-line pt-6"
+            aria-label="Savings by lever for the example"
+          >
             {LEVER_META.map((lever) => {
               const amount = heroTotals.levers[lever.key];
-              const width = Math.max(2, (Math.abs(amount) / heroMaxLever) * 100);
+              const negative = amount < 0;
+              const width =
+                Math.abs(amount) < 0.005
+                  ? 0
+                  : Math.max(2, (Math.abs(amount) / heroMaxLever) * 100);
               return (
                 <li key={lever.key}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="text-ink">
-                      <span className="mr-1.5 tabular text-ink-soft">
+                      <span className="mr-2 font-mono text-xs text-ink-soft tabular">
                         {lever.step}.
                       </span>
                       {lever.name}
                     </span>
-                    <span className="font-semibold tabular">
-                      +{formatUSD(amount)}
+                    <span
+                      className={`shrink-0 font-medium tabular ${
+                        negative ? "text-danger" : "text-ink"
+                      }`}
+                    >
+                      {negative ? "−" : "+"}
+                      {formatUSD(Math.abs(amount))}
                       <span className="font-normal text-ink-soft">/mo</span>
                     </span>
                   </div>
                   <div
-                    className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-paper-deep"
+                    className="mt-2 h-1.5 w-full overflow-hidden rounded-[2px] bg-paper-deep"
                     aria-hidden="true"
                   >
                     <div
-                      className="h-full rounded-sm"
-                      style={{
-                        width: `${width}%`,
-                        backgroundColor: LEVER_BAR_COLORS[lever.key],
-                      }}
+                      className={`h-full rounded-[2px] ${
+                        negative ? "bg-danger" : "bg-accent"
+                      }`}
+                      style={{ width: `${width}%` }}
                     />
                   </div>
                 </li>
@@ -170,7 +174,7 @@ export default function Home() {
         <Estimator />
 
         {/* Learn more */}
-        <section aria-label="How it works" className="mt-16">
+        <section aria-label="How it works" className="mt-20">
           <Tabs
             ariaLabel="How it works, honesty and FAQ"
             defaultValue="levers"
@@ -180,22 +184,20 @@ export default function Home() {
                 label: "Five levers",
                 content: (
                   <section aria-labelledby="levers-title">
-                    <h2
-                      id="levers-title"
-                      className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
-                    >
-                      Five levers, in order.
+                    <h2 id="levers-title" className="t-h2">
+                      Five levers, in fixed order.
                     </h2>
-                    <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <ol className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
                       {LEVER_META.map((lever) => (
-                        <li key={lever.key} className="card-flat p-4">
-                          <span className="text-sm font-semibold text-moss tabular">
+                        <li
+                          key={lever.key}
+                          className="border-t border-line pt-4"
+                        >
+                          <span className="t-eyebrow tabular text-accent">
                             {lever.step}
                           </span>
-                          <h3 className="mt-1.5 text-base font-semibold tracking-tight">
-                            {lever.name}
-                          </h3>
-                          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+                          <h3 className="mt-2 t-h3">{lever.name}</h3>
+                          <p className="mt-2 t-body text-ink-soft">
                             {LEVER_SUMMARIES[lever.key]}
                           </p>
                         </li>
@@ -209,20 +211,20 @@ export default function Home() {
                 label: "Honesty",
                 content: (
                   <section aria-labelledby="honest-title">
-                    <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-                      <h2
-                        id="honest-title"
-                        className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
-                      >
+                    <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+                      <h2 id="honest-title" className="t-h2">
                         Sometimes the answer is don&apos;t switch.
                       </h2>
-                      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
                         {HONEST_POINTS.map((item) => (
-                          <div key={item.title} className="border-t border-line pt-3">
-                            <h3 className="text-sm font-semibold">{item.title}</h3>
-                            <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                              {item.body}
-                            </p>
+                          <div
+                            key={item.title}
+                            className="border-t border-line pt-4"
+                          >
+                            <h3 className="text-sm font-semibold">
+                              {item.title}
+                            </h3>
+                            <p className="mt-1.5 t-meta">{item.body}</p>
                           </div>
                         ))}
                       </div>
@@ -235,28 +237,25 @@ export default function Home() {
                 label: "FAQ",
                 content: (
                   <section aria-labelledby="faq-title">
-                    <h2
-                      id="faq-title"
-                      className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl"
-                    >
+                    <h2 id="faq-title" className="t-h2">
                       FAQ
                     </h2>
-                    <div className="mt-5 max-w-3xl border-y border-line">
+                    <div className="mt-6 max-w-3xl border-y border-line">
                       {FAQS.map((faq) => (
                         <details
                           key={faq.question}
                           className="group border-b border-line last:border-b-0"
                         >
-                          <summary className="flex items-center justify-between gap-4 py-4 text-base font-semibold tracking-tight marker:content-none [&::-webkit-details-marker]:hidden">
+                          <summary className="flex items-center justify-between gap-4 py-4 text-base font-medium tracking-[-0.005em] transition-colors hover:text-accent marker:content-none [&::-webkit-details-marker]:hidden">
                             {faq.question}
                             <span
                               aria-hidden="true"
-                              className="text-lg font-normal leading-none text-ink-soft transition-transform group-open:rotate-45"
+                              className="font-mono text-lg font-normal leading-none text-ink-soft transition-transform group-open:rotate-45"
                             >
                               +
                             </span>
                           </summary>
-                          <p className="max-w-2xl pb-4 text-sm leading-relaxed text-ink-soft">
+                          <p className="max-w-2xl pb-5 t-body text-ink-soft">
                             {faq.answer}
                           </p>
                         </details>

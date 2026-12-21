@@ -15,18 +15,10 @@ import {
   formatUSD,
 } from "@/lib/format";
 
-const BAR_COLORS: Record<LeverKey, string> = {
-  downgrade: "#145c43",
-  caching: "#1f8a5b",
-  batch: "#3f9e73",
-  routing: "#74b999",
-  commitment: "#101413",
-};
-
 function tierChipClass(tier: number): string {
-  if (tier === 3) return "chip chip-moss";
+  if (tier === 3) return "chip chip-accent";
   if (tier === 2) return "chip";
-  return "chip chip-amber";
+  return "chip chip-quiet";
 }
 
 function SignedAmount({
@@ -39,199 +31,156 @@ function SignedAmount({
   const negative = value < 0;
   const rounded = Math.abs(value) < 0.005 ? 0 : value;
   return (
-    <span className={`tabular ${negative ? "text-rust" : ""} ${className}`}>
+    <span className={`tabular ${negative ? "text-danger" : ""} ${className}`}>
       {rounded < 0 ? "−" : rounded > 0 ? "+" : ""}
       {formatUSD(Math.abs(rounded))}
     </span>
   );
 }
 
-function LeverChart({ result }: { result: ReportResult }) {
-  const levers = result.totals.levers;
+function SummaryPanel({ result }: { result: ReportResult }) {
+  const { totals } = result;
+  const levers = totals.levers;
   const max = Math.max(
     1e-9,
     ...LEVER_META.map((lever) => Math.abs(levers[lever.key])),
   );
-  return (
-    <figure
-      className="card-flat p-5 sm:p-6"
-      aria-labelledby="lever-chart-title"
-    >
-      <figcaption>
-        <h3
-          id="lever-chart-title"
-          className="text-lg font-semibold tracking-tight"
-        >
-          Savings by lever
-        </h3>
-      </figcaption>
+  const savingsPct =
+    totals.currentMonthly > 0
+      ? Math.round((totals.monthlySavings / totals.currentMonthly) * 100)
+      : 0;
 
-      <ul className="mt-5 space-y-4">
-        {LEVER_META.map((lever) => {
-          const amount = levers[lever.key];
-          const negative = amount < 0;
-          const width =
-            Math.abs(amount) < 0.005
-              ? 0
-              : Math.max(2, (Math.abs(amount) / max) * 100);
-          return (
-            <li key={lever.key}>
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="font-medium text-ink">
-                  <span className="mr-1.5 tabular text-ink-soft">
-                    {lever.step}.
-                  </span>
-                  {lever.name}
-                </span>
-                <span
-                  className={`shrink-0 font-semibold tabular ${negative ? "text-rust" : "text-ink"}`}
-                >
-                  {negative ? "−" : amount > 0.005 ? "+" : ""}
-                  {formatUSD(Math.abs(amount))}
-                  <span className="font-normal text-ink-soft">/mo</span>
-                </span>
-              </div>
-              <div
-                className="mt-1.5 h-2 w-full overflow-hidden rounded-sm bg-paper-deep"
-                aria-hidden="true"
-              >
-                <div
-                  className="h-full rounded-sm"
-                  style={{
-                    width: `${width}%`,
-                    backgroundColor: negative ? "#a63d2a" : BAR_COLORS[lever.key],
-                  }}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </figure>
+  return (
+    <section className="surface overflow-hidden" aria-labelledby="summary-title">
+      <h2 id="summary-title" className="sr-only">
+        Monthly cost summary
+      </h2>
+      <dl className="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="p-6">
+          <dt className="t-eyebrow">Current spend</dt>
+          <dd className="mt-3 t-metric">
+            {formatUSD(totals.currentMonthly)}
+            <span className="mt-2 block text-xs font-normal tracking-normal text-ink-soft">
+              per month at list
+            </span>
+          </dd>
+        </div>
+        <div className="p-6">
+          <dt className="t-eyebrow">After five levers</dt>
+          <dd className="mt-3 t-metric text-accent">
+            {formatUSD(totals.optimizedMonthly)}
+            <span className="mt-2 block text-xs font-normal tracking-normal text-ink-soft">
+              per month
+            </span>
+          </dd>
+        </div>
+        <div className="p-6">
+          <dt className="t-eyebrow">Monthly savings</dt>
+          <dd className="mt-3 t-metric">
+            {formatUSD(totals.monthlySavings)}
+            <span className="mt-2 block text-xs font-normal tracking-normal text-ink-soft tabular">
+              {savingsPct}% lower
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      <div className="border-t border-line p-6">
+        <figure aria-labelledby="lever-chart-title">
+          <figcaption id="lever-chart-title" className="t-h3">
+            Savings by lever
+          </figcaption>
+          <ul className="mt-5 space-y-4">
+            {LEVER_META.map((lever) => {
+              const amount = levers[lever.key];
+              const negative = amount < 0;
+              const width =
+                Math.abs(amount) < 0.005
+                  ? 0
+                  : Math.max(2, (Math.abs(amount) / max) * 100);
+              return (
+                <li key={lever.key}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="font-medium text-ink">
+                      <span className="mr-2 font-mono text-xs font-normal text-ink-soft tabular">
+                        {lever.step}.
+                      </span>
+                      {lever.name}
+                    </span>
+                    <span
+                      className={`shrink-0 font-medium tabular ${
+                        negative ? "text-danger" : "text-ink"
+                      }`}
+                    >
+                      {negative ? "−" : amount > 0.005 ? "+" : ""}
+                      {formatUSD(Math.abs(amount))}
+                      <span className="font-normal text-ink-soft">/mo</span>
+                    </span>
+                  </div>
+                  <div
+                    className="mt-2 h-1.5 w-full overflow-hidden rounded-[2px] bg-paper-deep"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className={`h-full rounded-[2px] ${
+                        negative ? "bg-danger" : "bg-accent"
+                      }`}
+                      style={{ width: `${width}%` }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </figure>
+      </div>
+    </section>
   );
 }
 
 function AdviceBanner({ result }: { result: ReportResult }) {
   const { advice } = result;
 
-  if (advice.kind === "high-value") {
-    return (
-      <section
-        className="rounded-xl border border-moss/40 bg-card p-6 sm:p-8"
-        aria-labelledby="advice-headline"
-      >
-        <h2
-          id="advice-headline"
-          className="text-2xl font-bold leading-tight tracking-tight sm:text-[2rem]"
-        >
-          {advice.headline}
-        </h2>
-      </section>
-    );
-  }
+  const tone =
+    advice.kind === "upgrade-needed"
+      ? "border-warn-line bg-warn-bg"
+      : advice.kind === "high-value"
+        ? "border-accent"
+        : "";
 
+  let cta: ReactNode = null;
   if (advice.kind === "already-efficient") {
-    return (
-      <section
-        className="rounded-xl border border-line bg-card p-6 sm:p-7"
-        aria-labelledby="advice-headline"
-      >
-        <h2
-          id="advice-headline"
-          className="text-2xl font-bold tracking-tight sm:text-[1.7rem]"
-        >
-          {advice.headline}
-        </h2>
-        <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
-          {advice.body}
-        </p>
-        <a href="#lead" className="btn btn-ghost btn-sm mt-4">
-          Talk to Meterline about the 20%
-        </a>
-      </section>
+    cta = (
+      <a href="#lead" className="btn btn-ghost btn-sm mt-5">
+        Talk to Meterline about the 20%
+      </a>
     );
-  }
-
-  if (advice.kind === "under-50") {
-    return (
-      <section
-        className="rounded-xl border border-line bg-paper-deep/60 p-6 sm:p-7"
-        aria-labelledby="advice-headline"
-      >
-        <h2
-          id="advice-headline"
-          className="text-2xl font-bold tracking-tight sm:text-[1.7rem]"
-        >
-          {advice.headline}
-        </h2>
-        <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
-          {advice.body}
-        </p>
-        <a href="#lead" className="btn btn-primary btn-sm mt-4">
-          Notify me when prices drop
-        </a>
-      </section>
+  } else if (advice.kind === "under-50") {
+    cta = (
+      <a href="#lead" className="btn btn-primary btn-sm mt-5">
+        Notify me when prices drop
+      </a>
     );
-  }
-
-  if (advice.kind === "upgrade-needed") {
-    return (
-      <section
-        role="alert"
-        className="rounded-xl border border-amber-line bg-amber-bg p-6 sm:p-7"
-        aria-labelledby="advice-headline"
-      >
-        <h2
-          id="advice-headline"
-          className="text-2xl font-bold tracking-tight text-ink sm:text-[1.7rem]"
-        >
-          {advice.headline}
-        </h2>
-        <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
-          {advice.body}
-        </p>
-      </section>
+  } else if (advice.kind === "standard") {
+    cta = (
+      <a href="#lead" className="btn btn-ghost btn-sm mt-5">
+        Email me this plan
+      </a>
     );
   }
 
   return (
     <section
-      className="rounded-xl border border-line bg-card p-6 sm:p-7"
+      className={`surface p-6 sm:p-8 ${tone}`}
       aria-labelledby="advice-headline"
+      role={advice.kind === "upgrade-needed" ? "alert" : undefined}
     >
-      <h2
-        id="advice-headline"
-        className="text-2xl font-bold tracking-tight sm:text-[1.7rem]"
-      >
+      <h2 id="advice-headline" className="t-h2 text-ink">
         {advice.headline}
       </h2>
-      <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
-        {advice.body}
-      </p>
-      <a href="#lead" className="btn btn-ghost btn-sm mt-4">
-        Email me this plan
-      </a>
+      <p className="mt-3 max-w-2xl t-body text-ink-soft">{advice.body}</p>
+      {cta}
     </section>
-  );
-}
-
-function KpiCards({ result }: { result: ReportResult }) {
-  const { totals } = result;
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <div className="card-flat p-5">
-        <p className="text-sm text-ink-soft">Current spend</p>
-        <p className="mt-2 text-[1.85rem] font-bold leading-none tracking-tight tabular sm:text-[2.1rem]">
-          {formatUSD(totals.currentMonthly)}
-        </p>
-      </div>
-      <div className="card-flat p-5">
-        <p className="text-sm text-ink-soft">After levers</p>
-        <p className="mt-2 text-[1.85rem] font-bold leading-none tracking-tight text-moss tabular sm:text-[2.1rem]">
-          {formatUSD(totals.optimizedMonthly)}
-        </p>
-      </div>
-    </div>
   );
 }
 
@@ -253,17 +202,17 @@ function LineCard({
   };
 
   return (
-    <article className="card-flat" aria-labelledby={headingId}>
+    <article className="surface" aria-labelledby={headingId}>
       <details className="group">
-        <summary className="flex cursor-pointer list-none flex-wrap items-start justify-between gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none flex-wrap items-start justify-between gap-4 p-5 transition-colors hover:bg-paper sm:p-6 [&::-webkit-details-marker]:hidden">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-ink-soft">
+            <p className="t-eyebrow">
               Line {index + 1}
               {line.label ? ` · ${line.label}` : ""}
             </p>
             <span
               id={headingId}
-              className="mt-1 block text-lg font-semibold tracking-tight sm:text-xl"
+              className="mt-2 block text-lg font-semibold tracking-[-0.015em] sm:text-xl"
             >
               {TASK_LABELS[input.taskType]}{" "}
               <span className="font-normal text-ink-soft">
@@ -271,24 +220,24 @@ function LineCard({
               </span>
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             {!line.currentMeetsRequirement && (
-              <span className="chip chip-amber">Below quality bar</span>
+              <span className="chip chip-warn">Below quality bar</span>
             )}
-            <span className="chip chip-lime tabular">
+            <span className="chip chip-accent tabular">
               Total {formatUSD(line.monthlySavings)}/mo
             </span>
-            <span className="text-xs font-medium text-ink-soft group-open:hidden">
+            <span className="ml-1 text-sm font-medium text-ink-soft group-open:hidden">
               Details +
             </span>
-            <span className="hidden text-xs font-medium text-ink-soft group-open:inline">
+            <span className="ml-1 hidden text-sm font-medium text-ink-soft group-open:inline">
               Hide −
             </span>
           </div>
         </summary>
 
-        <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5 sm:pb-6">
-          <p className="text-sm text-ink-soft tabular">
+        <div className="border-t border-line px-5 pb-6 pt-5 sm:px-6">
+          <p className="t-meta tabular">
             {formatNumber(input.requestsPerMonth)} req/mo ·{" "}
             {formatNumber(input.avgInputTokens)} in /{" "}
             {formatNumber(input.avgOutputTokens)} out ·{" "}
@@ -296,162 +245,159 @@ function LineCard({
             {formatShare(input.batchableShare)} can wait
           </p>
 
-          <div className="mt-4 grid items-stretch gap-3 md:grid-cols-[1fr_auto_1fr]">
-        <div className="rounded-lg border border-line bg-paper p-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft">
-              Current
-            </p>
-            <span className={tierChipClass(line.currentModel.tierForTask)}>
-              {line.currentModel.tierLabel}
-            </span>
-          </div>
-          <p className="mt-1.5 text-base font-semibold leading-snug">
-            {line.currentModel.name}
-          </p>
-          <p className="text-xs text-ink-soft">
-            {line.currentModel.providerName} · ${line.currentModel.inputPerM} in
-            / ${line.currentModel.outputPerM} out per 1M
-          </p>
-          <p className="mt-2 text-sm tabular">
-            <span className="font-semibold">
-              {formatUSD(line.currentMonthly)}/mo
-            </span>{" "}
-            <span className="text-ink-soft">at list</span>
-          </p>
-        </div>
-
-        <div
-          className="hidden items-center justify-center px-1 text-xl text-ink-soft md:flex"
-          aria-hidden="true"
-        >
-          →
-        </div>
-
-        <div className="rounded-lg border border-moss/35 bg-[#f4faf6] p-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-moss">
-              Recommended
-            </p>
-            <span className={tierChipClass(line.chosenModel.tierForTask)}>
-              {line.chosenModel.tierLabel}
-            </span>
-          </div>
-          <p className="mt-1.5 text-base font-semibold leading-snug">
-            {line.chosenModel.name}
-          </p>
-          <p className="text-xs text-ink-soft">
-            {line.chosenModel.providerName} · ${line.chosenModel.inputPerM} in / $
-            {line.chosenModel.outputPerM} out per 1M
-            {line.chosenModel.cacheReadPerM !== null
-              ? ` · cached $${line.chosenModel.cacheReadPerM}`
-              : ""}
-          </p>
-          <p className="mt-2 text-sm tabular">
-            <span className="font-semibold">
-              {formatUSD(line.optimizedMonthly)}/mo
-            </span>{" "}
-            <span className="text-ink-soft">after all levers</span>
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-5">
-        <p className="text-sm font-semibold">Top 3 options</p>
-        <div className="mt-2 overflow-x-auto rounded-lg border border-line">
-          <table className="w-full min-w-[600px] border-collapse text-left text-sm">
-            <caption className="sr-only">
-              Top three eligible model options for line {index + 1}, cheapest
-              first
-            </caption>
-            <thead className="bg-paper text-xs text-ink-soft">
-              <tr>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  Model
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  Tier
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">
-                  Est. $/mo
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  Trade-off
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {line.topOptions.map((option) => (
-                <tr
-                  key={option.modelId}
-                  className={
-                    option.isRecommended
-                      ? "border-t border-line bg-[#f4faf6]"
-                      : "border-t border-line"
-                  }
-                >
-                  <th scope="row" className="px-3 py-2.5 align-top font-semibold">
-                    {option.name}
-                    <span className="block text-xs font-normal text-ink-soft">
-                      {option.providerName}
-                      {option.isCurrent ? " · current" : ""}
-                    </span>
-                  </th>
-                  <td className="px-3 py-2.5 align-top">
-                    <div className="flex flex-wrap items-center gap-1">
-                      <span className={tierChipClass(option.tier)}>
-                        {option.tierLabel}
-                      </span>
-                      {option.isRecommended && (
-                        <span className="chip chip-moss">Recommended</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2.5 text-right align-top font-semibold tabular">
-                    {formatUSD(option.monthlyCost)}
-                  </td>
-                  <td className="px-3 py-2.5 align-top text-ink-soft">
-                    {option.tradeoff}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <details className="group/lever mt-4 rounded-lg border border-line bg-paper/60">
-        <summary className="flex items-center justify-between gap-3 rounded-lg px-4 py-3 text-sm font-semibold marker:content-none [&::-webkit-details-marker]:hidden">
-          <span>Lever-by-lever math</span>
-          <span className="text-xs font-normal text-ink-soft group-open/lever:hidden">
-            Show
-          </span>
-          <span className="hidden text-xs font-normal text-ink-soft group-open/lever:inline">
-            Hide
-          </span>
-        </summary>
-        <ol className="space-y-3.5 border-t border-line px-4 py-4">
-          {LEVER_META.map((lever) => (
-            <li key={lever.key}>
-              <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold">
-                <span>
-                  <span className="mr-1.5 tabular text-ink-soft">
-                    {lever.step}.
-                  </span>
-                  {lever.name}
+          <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-8">
+            <div className="border-t border-line pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="t-eyebrow">Current</p>
+                <span className={tierChipClass(line.currentModel.tierForTask)}>
+                  {line.currentModel.tierLabel}
                 </span>
-                <SignedAmount
-                  value={line.levers[lever.key]}
-                  className="font-semibold"
-                />
               </div>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  {reasonByLever[lever.key]}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </details>
+              <p className="mt-3 text-base font-semibold leading-snug">
+                {line.currentModel.name}
+              </p>
+              <p className="mt-1 t-meta">
+                {line.currentModel.providerName} · $
+                {line.currentModel.inputPerM} in / $
+                {line.currentModel.outputPerM} out per 1M
+              </p>
+              <p className="mt-3 text-sm tabular">
+                <span className="font-semibold">
+                  {formatUSD(line.currentMonthly)}/mo
+                </span>{" "}
+                <span className="text-ink-soft">at list</span>
+              </p>
+            </div>
+
+            <div
+              className="hidden items-start justify-center pt-10 text-xl text-ink-faint md:flex"
+              aria-hidden="true"
+            >
+              →
+            </div>
+
+            <div className="border-t border-accent pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="t-eyebrow text-accent">Recommended</p>
+                <span className={tierChipClass(line.chosenModel.tierForTask)}>
+                  {line.chosenModel.tierLabel}
+                </span>
+              </div>
+              <p className="mt-3 text-base font-semibold leading-snug">
+                {line.chosenModel.name}
+              </p>
+              <p className="mt-1 t-meta">
+                {line.chosenModel.providerName} · $
+                {line.chosenModel.inputPerM} in / $
+                {line.chosenModel.outputPerM} out per 1M
+                {line.chosenModel.cacheReadPerM !== null
+                  ? ` · cached $${line.chosenModel.cacheReadPerM}`
+                  : ""}
+              </p>
+              <p className="mt-3 text-sm tabular">
+                <span className="font-semibold">
+                  {formatUSD(line.optimizedMonthly)}/mo
+                </span>{" "}
+                <span className="text-ink-soft">after all levers</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8">
+            <p className="text-sm font-semibold">Top 3 options</p>
+            <div className="table-wrap mt-3">
+              <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                <caption className="sr-only">
+                  Top three eligible model options for line {index + 1},
+                  cheapest first
+                </caption>
+                <thead className="bg-paper text-xs text-ink-soft">
+                  <tr>
+                    <th scope="col" className="px-4 py-2.5 font-medium">
+                      Model
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 font-medium">
+                      Tier
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-4 py-2.5 text-right font-medium"
+                    >
+                      Est. $/mo
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 font-medium">
+                      Trade-off
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {line.topOptions.map((option) => (
+                    <tr key={option.modelId} className="border-t border-line">
+                      <th
+                        scope="row"
+                        className="px-4 py-3 align-top font-medium"
+                      >
+                        {option.name}
+                        <span className="mt-0.5 block text-xs font-normal text-ink-soft">
+                          {option.providerName}
+                          {option.isCurrent ? " · current" : ""}
+                        </span>
+                      </th>
+                      <td className="px-4 py-3 align-top">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={tierChipClass(option.tier)}>
+                            {option.tierLabel}
+                          </span>
+                          {option.isRecommended && (
+                            <span className="chip chip-accent">
+                              Recommended
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-right align-top font-semibold tabular">
+                        {formatUSD(option.monthlyCost)}
+                      </td>
+                      <td className="px-4 py-3 align-top text-ink-soft">
+                        {option.tradeoff}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <details className="group/lever mt-6 border-t border-line pt-4">
+            <summary className="flex items-center justify-between gap-3 text-sm font-semibold marker:content-none [&::-webkit-details-marker]:hidden">
+              <span>Lever-by-lever math</span>
+              <span className="text-xs font-normal text-ink-soft group-open/lever:hidden">
+                Show
+              </span>
+              <span className="hidden text-xs font-normal text-ink-soft group-open/lever:inline">
+                Hide
+              </span>
+            </summary>
+            <ol className="mt-4 space-y-4">
+              {LEVER_META.map((lever) => (
+                <li key={lever.key}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-medium">
+                    <span>
+                      <span className="mr-2 font-mono text-xs font-normal text-ink-soft tabular">
+                        {lever.step}.
+                      </span>
+                      {lever.name}
+                    </span>
+                    <SignedAmount
+                      value={line.levers[lever.key]}
+                      className="font-medium"
+                    />
+                  </div>
+                  <p className="mt-1 t-meta">{reasonByLever[lever.key]}</p>
+                </li>
+              ))}
+            </ol>
+          </details>
         </div>
       </details>
     </article>
@@ -461,20 +407,17 @@ function LineCard({
 function Assumptions({ result }: { result: ReportResult }) {
   return (
     <section
-      className="card-flat p-5 sm:p-6"
+      className="surface p-6 sm:p-7"
       aria-labelledby="assumptions-title"
     >
-      <h3 id="assumptions-title" className="text-lg font-semibold tracking-tight">
+      <h3 id="assumptions-title" className="t-h3">
         Assumptions
       </h3>
-      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-soft marker:text-line-strong">
+      <ul className="mt-4 list-disc space-y-2 pl-5 t-body text-ink-soft marker:text-line-strong">
         <li>
           Official list prices checked {formatDate(result.pricesCheckedDate)}.
           The only non-list discount is Meterline&apos;s 20%.{" "}
-          <Link
-            href="/methodology#pricing"
-            className="font-medium text-moss underline underline-offset-2"
-          >
+          <Link href="/methodology#pricing" className="link">
             Pricing sources
           </Link>
           .
@@ -502,11 +445,11 @@ function Assumptions({ result }: { result: ReportResult }) {
       </ul>
 
       {result.routingAssumptions.length > 0 && (
-        <details className="mt-4 border-t border-line pt-3">
-          <summary className="text-sm font-semibold marker:content-none [&::-webkit-details-marker]:hidden">
+        <details className="mt-6 border-t border-line pt-4">
+          <summary className="text-sm font-medium marker:content-none [&::-webkit-details-marker]:hidden">
             Routing shares
           </summary>
-          <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-ink-soft">
+          <ul className="mt-3 space-y-2 t-meta">
             {result.routingAssumptions.map((assumption) => (
               <li key={assumption.taskType}>
                 <span className="font-medium text-ink">
@@ -544,25 +487,22 @@ export function ResultsView({
   const { advice } = result;
 
   const overview = (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <AdviceBanner result={result} />
-      <KpiCards result={result} />
-      <LeverChart result={result} />
+      <SummaryPanel result={result} />
 
       {advice.prominentMeterline && (
         <aside
-          className="card p-6 sm:p-8"
+          className="surface p-6 sm:p-8"
           aria-labelledby="meterline-cta-title"
         >
           <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-center">
             <div>
-              <h3
-                id="meterline-cta-title"
-                className="text-2xl font-bold leading-tight tracking-tight sm:text-[1.8rem]"
-              >
+              <p className="t-eyebrow">Committed capacity</p>
+              <h3 id="meterline-cta-title" className="mt-2 t-h2">
                 Meterline committed capacity
               </h3>
-              <p className="mt-2 max-w-xl text-sm text-ink-soft">
+              <p className="mt-2 max-w-xl t-body text-ink-soft">
                 Flat 20% off remaining spend. We&apos;ll confirm the real
                 number.
               </p>
@@ -587,8 +527,8 @@ export function ResultsView({
   );
 
   const lineByLine = (
-    <section aria-labelledby="lines-title" className="space-y-3">
-      <h2 id="lines-title" className="text-lg font-semibold tracking-tight">
+    <section aria-labelledby="lines-title" className="space-y-4">
+      <h2 id="lines-title" className="t-h2">
         Line-by-line
       </h2>
       {lines.map((line, index) => (
@@ -598,16 +538,18 @@ export function ResultsView({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft">
-          Prices checked {formatDate(result.pricesCheckedDate)}
+        <p className="t-meta">
+          List prices checked {formatDate(result.pricesCheckedDate)}
         </p>
         {topActions}
       </div>
 
       <Tabs
-        ariaLabel={variant === "public" ? "Report sections" : "Estimate sections"}
+        ariaLabel={
+          variant === "public" ? "Report sections" : "Estimate sections"
+        }
         defaultValue="overview"
         items={[
           { id: "overview", label: "Overview", content: overview },

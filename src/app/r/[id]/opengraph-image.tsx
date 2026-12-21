@@ -45,8 +45,8 @@ export default async function OpengraphImage({ params }: OgImageProps) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "56px 72px",
-          background: "#101413",
-          color: "#f7f7f4",
+          background: "#151815",
+          color: "#f5f5f2",
           fontFamily: "sans-serif",
         }}
       >
@@ -67,32 +67,32 @@ export default async function OpengraphImage({ params }: OgImageProps) {
                 gap: 4,
                 width: 44,
                 height: 44,
-                borderRadius: 9,
-                background: "#d8f29a",
+                borderRadius: 10,
+                background: "#f5f5f2",
                 padding: "9px 9px",
               }}
             >
-              <div style={{ width: 6, height: 12, borderRadius: 1, background: "#101413", display: "flex" }} />
-              <div style={{ width: 6, height: 19, borderRadius: 1, background: "#145c43", display: "flex" }} />
-              <div style={{ width: 6, height: 26, borderRadius: 1, background: "#101413", display: "flex" }} />
+              <div style={{ width: 6, height: 12, borderRadius: 1, background: "#151815", opacity: 0.45, display: "flex" }} />
+              <div style={{ width: 6, height: 19, borderRadius: 1, background: "#1c5c45", display: "flex" }} />
+              <div style={{ width: 6, height: 26, borderRadius: 1, background: "#151815", display: "flex" }} />
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>
+              <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.02em" }}>
                 Meterline
               </div>
               <div
                 style={{
                   fontSize: 13,
-                  fontWeight: 600,
+                  fontWeight: 500,
                   letterSpacing: "0.12em",
-                  color: "rgba(247, 247, 244, 0.5)",
+                  color: "rgba(245, 245, 242, 0.5)",
                 }}
               >
                 LLM COST REPORT
               </div>
             </div>
           </div>
-          <div style={{ fontSize: 19, color: "rgba(247, 247, 244, 0.6)" }}>
+          <div style={{ fontSize: 19, color: "rgba(245, 245, 242, 0.6)" }}>
             {pricesDate ? `Prices checked ${formatDate(pricesDate)}` : "Free LLM cost estimator"}
           </div>
         </div>
@@ -103,9 +103,9 @@ export default async function OpengraphImage({ params }: OgImageProps) {
             <div
               style={{
                 fontSize: 20,
-                fontWeight: 600,
+                fontWeight: 500,
                 letterSpacing: "0.1em",
-                color: "rgba(247, 247, 244, 0.55)",
+                color: "#9cc4b1",
               }}
             >
               ESTIMATED SAVING
@@ -114,10 +114,10 @@ export default async function OpengraphImage({ params }: OgImageProps) {
               style={{
                 display: "flex",
                 fontSize: 132,
-                fontWeight: 800,
-                letterSpacing: "-0.045em",
+                fontWeight: 600,
+                letterSpacing: "-0.04em",
                 lineHeight: 1,
-                color: "#d8f29a",
+                color: "#f5f5f2",
                 marginTop: 8,
               }}
             >
@@ -127,7 +127,7 @@ export default async function OpengraphImage({ params }: OgImageProps) {
               style={{
                 display: "flex",
                 fontSize: 26,
-                color: "rgba(247, 247, 244, 0.68)",
+                color: "rgba(245, 245, 242, 0.68)",
                 marginTop: 16,
               }}
             >
@@ -136,10 +136,10 @@ export default async function OpengraphImage({ params }: OgImageProps) {
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div style={{ fontSize: 76, fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.05 }}>
+            <div style={{ fontSize: 76, fontWeight: 600, letterSpacing: "-0.035em", lineHeight: 1.05 }}>
               Report not found
             </div>
-            <div style={{ fontSize: 26, color: "rgba(247, 247, 244, 0.65)" }}>
+            <div style={{ fontSize: 26, color: "rgba(245, 245, 242, 0.65)" }}>
               {subLine}
             </div>
           </div>
@@ -157,7 +157,7 @@ export default async function OpengraphImage({ params }: OgImageProps) {
               />
             </div>
           ) : (
-            <div style={{ display: "flex", fontSize: 22, color: "rgba(247, 247, 244, 0.65)" }}>
+            <div style={{ display: "flex", fontSize: 22, color: "rgba(245, 245, 242, 0.65)" }}>
               Estimate your stack free — no login.
             </div>
           )}
@@ -170,10 +170,10 @@ export default async function OpengraphImage({ params }: OgImageProps) {
               textAlign: "right",
             }}
           >
-            <div style={{ fontSize: 18, fontWeight: 600, color: "#f7f7f4" }}>
+            <div style={{ fontSize: 18, fontWeight: 500, color: "#f5f5f2" }}>
               Right-size · Cache · Batch · Route · Commit
             </div>
-            <div style={{ fontSize: 15, color: "rgba(247, 247, 244, 0.55)" }}>
+            <div style={{ fontSize: 15, color: "rgba(245, 245, 242, 0.55)" }}>
               {totals
                 ? advice?.prominentMeterline
                   ? `Includes ${formatUSD(totals.levers.commitment)}/mo committed capacity`
@@ -197,20 +197,20 @@ function Stat({ label, value }: { label: string; value: string }) {
         gap: 4,
         padding: "12px 18px",
         borderRadius: 8,
-        background: "rgba(247, 247, 244, 0.06)",
-        border: "1px solid rgba(247, 247, 244, 0.12)",
+        background: "rgba(245, 245, 242, 0.06)",
+        border: "1px solid rgba(245, 245, 242, 0.12)",
       }}
     >
       <div
         style={{
           fontSize: 13,
           fontWeight: 500,
-          color: "rgba(247, 247, 244, 0.55)",
+          color: "rgba(245, 245, 242, 0.55)",
         }}
       >
         {label}
       </div>
-      <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em", color: "#ffffff" }}>
+      <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em", color: "#f5f5f2" }}>
         {value}
       </div>
     </div>

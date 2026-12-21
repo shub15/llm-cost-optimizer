@@ -32,7 +32,7 @@ export function Tabs({
   value,
   onChange,
   className = "",
-  panelClassName = "pt-5",
+  panelClassName = "pt-6",
 }: TabsProps) {
   const baseId = useId();
   const listRef = useRef<HTMLDivElement>(null);
@@ -69,7 +69,7 @@ export function Tabs({
         role="tablist"
         aria-label={ariaLabel}
         onKeyDown={handleKeyDown}
-        className="flex gap-1 overflow-x-auto border-b border-line"
+        className="flex gap-6 overflow-x-auto border-b border-line [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item) => {
           const selected = item.id === active;
@@ -83,15 +83,15 @@ export function Tabs({
               aria-controls={`${baseId}-panel-${item.id}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => select(item.id)}
-              className={`-mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+              className={`-mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-0.5 py-3 text-sm transition-colors ${
                 selected
-                  ? "border-ink text-ink"
-                  : "border-transparent text-ink-soft hover:text-ink"
+                  ? "border-accent font-semibold text-ink"
+                  : "border-transparent font-medium text-ink-soft hover:text-ink"
               }`}
             >
               {item.label}
               {item.badge !== undefined && item.badge !== null && (
-                <span className="rounded bg-paper-deep px-1.5 py-0.5 text-[0.68rem] font-medium text-ink-soft tabular">
+                <span className="rounded-md bg-paper-deep px-1.5 py-0.5 text-[0.6875rem] font-medium text-ink-soft tabular">
                   {item.badge}
                 </span>
               )}

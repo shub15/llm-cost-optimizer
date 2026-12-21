@@ -74,15 +74,15 @@ export default async function ReportPage({ params }: ReportPageProps) {
         : "report";
 
   return (
-    <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <main id="main" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
-            LLM cost report
-          </h1>
-          <p className="mt-1.5 text-sm text-ink-soft">
+          <p className="t-eyebrow">Shared report</p>
+          <h1 className="mt-2 t-h1">LLM cost report</h1>
+          <p className="mt-2 t-meta">
             Shared {formatDate(report.createdAt)} · {report.lines.length} line
-            {report.lines.length === 1 ? "" : "s"}
+            {report.lines.length === 1 ? "" : "s"} · list prices checked{" "}
+            {formatDate(result.pricesCheckedDate)}
           </p>
         </div>
         <Link href="/#estimator" className="btn btn-primary btn-sm">
@@ -94,14 +94,11 @@ export default async function ReportPage({ params }: ReportPageProps) {
         result={result}
         variant="public"
         footer={
-          <div className="space-y-4">
+          <div className="space-y-6">
             <LeadForm mode={leadMode} reportId={report.id} />
-            <p className="text-center text-xs text-ink-soft">
+            <p className="text-center t-meta">
               Want different inputs?{" "}
-              <Link
-                href="/#estimator"
-                className="font-medium text-moss underline underline-offset-2"
-              >
+              <Link href="/#estimator" className="link">
                 Run your own estimate
               </Link>
               .

@@ -11,10 +11,10 @@ export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
       aria-label="Meterline"
       fill="none"
     >
-      <rect width="32" height="32" rx="7" fill="#101413" />
-      <rect x="7" y="18" width="4" height="7" rx="1" fill="#d8f29a" />
-      <rect x="13.5" y="13" width="4" height="12" rx="1" fill="#8fc4aa" />
-      <rect x="20" y="7" width="4" height="18" rx="1" fill="#f7f7f4" />
+      <rect width="32" height="32" rx="8" fill="#151815" />
+      <rect x="7" y="18" width="4" height="7" rx="1" fill="#f5f5f2" fillOpacity="0.45" />
+      <rect x="13.5" y="13" width="4" height="12" rx="1" fill="#f5f5f2" fillOpacity="0.72" />
+      <rect x="20" y="7" width="4" height="18" rx="1" fill="#f5f5f2" />
     </svg>
   );
 }
@@ -22,14 +22,14 @@ export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
           className="flex items-center gap-2.5 rounded-lg"
           aria-label="Meterline — home"
         >
-          <LogoMark className="h-6 w-6" />
-          <span className="text-base font-bold tracking-[-0.02em] text-ink">
+          <LogoMark className="h-7 w-7" />
+          <span className="text-[0.9375rem] font-semibold tracking-[-0.015em] text-ink">
             Meterline
           </span>
         </Link>
@@ -37,7 +37,7 @@ export function SiteHeader() {
         <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/methodology"
-            className="rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:bg-paper-deep hover:text-ink"
+            className="rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink"
           >
             Methodology
           </Link>
@@ -52,36 +52,44 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-line bg-paper-deep/50">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="mt-24 border-t border-line bg-paper">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
-            <LogoMark className="h-6 w-6" />
-            <span className="text-base font-bold tracking-[-0.02em]">
+            <LogoMark className="h-7 w-7" />
+            <span className="text-[0.9375rem] font-semibold tracking-[-0.015em]">
               Meterline
             </span>
           </div>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-soft">
-            Free LLM cost estimator. No login.
+          <p className="mt-4 max-w-xs t-meta">
+            Free LLM cost estimator. No login, no cookies, drafts stay in your
+            browser.
           </p>
         </div>
+
         <div>
-          <p className="text-sm font-semibold">Explore</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <p className="t-eyebrow">Explore</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
             <li>
-              <Link href="/#estimator" className="text-ink-soft hover:text-moss">
+              <Link
+                href="/#estimator"
+                className="text-ink-soft transition-colors hover:text-ink"
+              >
                 Estimator
               </Link>
             </li>
             <li>
-              <Link href="/methodology" className="text-ink-soft hover:text-moss">
+              <Link
+                href="/methodology"
+                className="text-ink-soft transition-colors hover:text-ink"
+              >
                 Methodology
               </Link>
             </li>
             <li>
               <Link
                 href="/methodology#pricing"
-                className="text-ink-soft hover:text-moss"
+                className="text-ink-soft transition-colors hover:text-ink"
               >
                 Pricing sources
               </Link>
@@ -89,24 +97,26 @@ export function SiteFooter() {
             <li>
               <Link
                 href="/methodology#model-tiers"
-                className="text-ink-soft hover:text-moss"
+                className="text-ink-soft transition-colors hover:text-ink"
               >
                 Model tiers
               </Link>
             </li>
           </ul>
         </div>
+
         <div>
-          <p className="text-sm font-semibold">Fine print</p>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink-soft">
+          <p className="t-eyebrow">Fine print</p>
+          <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-ink-soft">
             <li>List prices checked {formatDate(PRICES_CHECKED_DATE)}.</li>
             <li>Committed capacity is a flat 20% assumption, not a quote.</li>
             <li>Estimates are directional. Test before switching.</li>
           </ul>
         </div>
       </div>
+
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-ink-soft sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 t-meta sm:px-6">
           <p>© {new Date().getFullYear()} Meterline</p>
           <p>No cookies. Drafts stay in your browser.</p>
         </div>
